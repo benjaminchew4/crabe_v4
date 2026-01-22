@@ -5,9 +5,10 @@
       <sourceFolder url="file://$MODULE_DIR$/crabe_decision/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/crabe_framework/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/crabe_filter/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/crabe_io/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/crabe_math/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/crabe_protocol/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/crabe_input/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/crabe_tracker/src" isTestSource="false" />
       <excludeFolder url="file://$MODULE_DIR$/crabe_framework/target" />
       <excludeFolder url="file://$MODULE_DIR$/target" />
     </content>

@@ -233,8 +233,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "crabe_io"
+name = "crabe_input"
 version = "0.1.0"
+dependencies = [
+ "crabe_framework",
+]
 
 [[package]]
 name = "crabe_math"
@@ -251,6 +254,14 @@ dependencies = [
  "prost",
  "prost-build",
  "prost-types",
+]
+
+[[package]]
+name = "crabe_tracker"
+version = "0.1.0"
+dependencies = [
+ "crabe_framework",
+ "crabe_input",
 ]
 
 [[package]]

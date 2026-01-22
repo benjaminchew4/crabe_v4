@@ -1,8 +1,9 @@
 mod behavior_tree;
-pub mod strategy;
+pub mod tactic;
 pub mod manager;
 mod formation;
 mod role;
+mod plan;
 
 pub fn add(left: u64, right: u64) -> u64 {
     left + right

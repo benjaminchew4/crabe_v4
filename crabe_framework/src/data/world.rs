@@ -1,4 +1,6 @@
 mod robot;
+
+use std::collections::HashMap;
 pub use self::robot::{
     AllyInfo, EnemyInfo, Pose, Robot, RobotAcceleration, RobotMap, RobotVelocity,
 };
@@ -61,4 +63,20 @@ impl World {
             team_color,
         }
     }
+
+    pub fn update_entities(&mut self, entities: EntitySnapshot) {
+        self.allies_bot = entities.allies;
+        self.enemies_bot = entities.enemies;
+        self.ball = entities.ball;
+    }
+
+    pub fn update_geometry(&mut self, geometry: Geometry) {
+        self.geometry = geometry;
+    }
+}
+
+pub struct EntitySnapshot {
+    allies: RobotMap<AllyInfo>,
+    enemies: RobotMap<EnemyInfo>,
+    ball: Option<Ball>,
 }
