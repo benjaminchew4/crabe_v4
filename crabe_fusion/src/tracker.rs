@@ -10,6 +10,7 @@ pub struct Fusion {
     pub allies: HashMap<u8, Box<dyn Estimator<Robot<AllyInfo>, RobotObservation>>>,
     pub enemies: HashMap<u8, Box<dyn Estimator<Robot<EnemyInfo>, RobotObservation>>>,
     pub ball: HashMap<u8, Box<dyn Estimator<Ball, VisionBall>>>,
+    pub pending_geometry: Option<Geometry>
 }
 
 
@@ -18,12 +19,17 @@ pub struct Fusion {
 // TODO: frame buffer -> sort
 
 impl Fusion {
-    pub fn snapshot(&self) -> EntitySnapshot {
-        EntitySnapshot {
+    pub fn snapshot(&self) -> WorldSnapshot {
+        WorldSnapshot {
             allies: &self.allies.iter().map(|(id, estimator) | estimator.estimate().clone()),
             enemies: &self.enemies.iter().map(|(id, estimator)| estimator.estimate().clone()),
             ball: &self.ball.estimate(),
+            geometry: self.pending_geometry.take()
         }
+    }
+
+    pub fn update(&mut self, input: InputSnapshot) {
+        self.update_from_vision()
     }
 
     pub fn update_from_vision(&mut self, frame: VisionFrame) {
@@ -45,6 +51,10 @@ impl Fusion {
 
         if let Some(ball) = frame.ball {
             self.ball.update(ball, now);
+        }
+
+        if let Some(geometry) = frame.geometry {
+            self.pending_geometry = Some(geometry);
         }
     }
 }
