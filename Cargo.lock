@@ -237,7 +237,6 @@ name = "crabe_fusion"
 version = "0.1.0"
 dependencies = [
  "crabe_framework",
- "crabe_input",
 ]
 
 [[package]]

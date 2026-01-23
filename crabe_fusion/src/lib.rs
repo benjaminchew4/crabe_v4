@@ -1,13 +1,34 @@
+mod estimator;
+
 use std::collections::HashMap;
 use crabe_framework::data::world::{AllyInfo, EnemyInfo, Robot};
 
 pub const PACKET_BUFFER_SIZE: usize = 64;
-// TODO: name
 pub struct Fusion {
-    pub allies: HashMap<u8, Box<dyn RobotEstimator<AllyInfo>>>,
-    pub enemies: HashMap<u8, Box<dyn RobotEstimator<EnemyInfo>>>,
+    pub pending_geometry: Option<Geometry>,
+    pub tracking: Tracking
+}
+
+struct TrackingSnapshot {
+
+}
+
+struct Estimation {
+    pub allies: HashMap<u8, Box<dyn >,
+    pub enemies: HashMap<u8, Box<dyn estimator::<EnemyInfo>>>,
     pub ball: HashMap<u8, Box<dyn BallEstimator>>,
-    pub pending_geometry: Option<Geometry>
+}
+
+impl Estimation {
+    pub fn
+}
+
+pub struct KinematicSnapshot {
+
+}
+
+pub struct FusionOutput {
+    
 }
 
 impl Fusion {

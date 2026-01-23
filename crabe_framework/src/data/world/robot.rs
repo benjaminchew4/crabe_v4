@@ -24,6 +24,12 @@ pub struct RobotVelocity {
     pub angular: f64,
 }
 
+#[derive(Debug, Default)]
+pub struct RobotKinematics {
+    pose: Pose,
+    velocity: RobotVelocity,
+}
+
 /// The `RobotAcceleration` struct represents the acceleration of a robot in the SSL.
 #[derive(Serialize, Default, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
@@ -66,12 +72,13 @@ pub struct Robot<T> {
     pub has_ball: bool,
     /// Additional information about the robot (can be `AllyInfo` or `EnemyInfo`)
     pub robot_info: T,
-    /// The current pose (position and orientation) of the robot.
-    pub pose: Pose,
-    /// The current velocity of the robot.
-    pub velocity: RobotVelocity,
-    /// The current acceleration of the robot.
-    pub acceleration: RobotAcceleration,
+    pub kinematics: RobotKinematics,
+    // /// The current pose (position and orientation) of the robot.
+    // pub pose: Pose,
+    // /// The current velocity of the robot.
+    // pub velocity: RobotVelocity,
+    // /// The current acceleration of the robot.
+    // pub acceleration: RobotAcceleration,
     /// The timestamp indicating when this information was last updated.
     pub timestamp: DateTime<Utc>,
 }

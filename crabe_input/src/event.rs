@@ -6,10 +6,14 @@ use crate::vision::{VisionFrame, VisionGeometry};
 
 pub enum InputEvent {
     Vision(VisionFrame),
+    Referee(RefereeCommand),
+    Tracker(TrackedFrame)
 }
 
 pub struct InputSnapshot {
-    vision_frames: Vec<VisionFrame>
+    vision_frames: Vec<VisionFrame>,
+    referee_commands: Vec<RefereeCommand>,
+    tracked_frames: Vec<TrackedFrame>
 }
 
 pub struct TaskManager {
@@ -27,15 +31,24 @@ pub struct InputProcessor {
 impl InputProcessor {
     fn process(&mut self) -> InputSnapshot {
         let vision_frames = Vec::new();
+        let tracked_frames = Vec::new();
+        let referee_commands = Vec::new();
         for input in self.input_events.try_iter() {
             match input { 
                 InputEvent::Vision(frame) => {
                     vision_frames.push(frame);
                 }
+
+                InputEvent::Referee(referee) => {
+                    referee_commands.push(referee)
+                }
             }
         }
-        
+
         vision_frames.sort_by(); // TODO
-        InputSnapshot { vision_frames }
+        referee_commands.sort_by(); // TODO
+        tracked_frames.sort_by(); // TODO
+
+        InputSnapshot { vision_frames, referee_commands, tracked_frames }
     }
 }
