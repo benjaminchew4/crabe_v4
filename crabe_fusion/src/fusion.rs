@@ -1,19 +1,14 @@
 use std::collections::HashMap;
 use crabe_framework::data::world::{AllyInfo, EnemyInfo, Robot};
 
-pub type RobotTracker<T> = Tracker<Robot<T>, RobotObservation>;
-pub type BallTracker = Tracker<Ball, VisionBall>;
-
 pub const PACKET_BUFFER_SIZE: usize = 64;
 // TODO: name
 pub struct Fusion {
-    pub allies: HashMap<u8, Box<dyn Estimator<Robot<AllyInfo>, RobotObservation>>>,
-    pub enemies: HashMap<u8, Box<dyn Estimator<Robot<EnemyInfo>, RobotObservation>>>,
-    pub ball: HashMap<u8, Box<dyn Estimator<Ball, VisionBall>>>,
+    pub allies: HashMap<u8, Box<dyn RobotEstimator<AllyInfo>>>,
+    pub enemies: HashMap<u8, Box<dyn RobotEstimator<EnemyInfo>>>,
+    pub ball: HashMap<u8, Box<dyn BallEstimator>>,
     pub pending_geometry: Option<Geometry>
 }
-
-
 
 impl Fusion {
     pub fn tick(&mut self, input: InputSnapshot) -> WorldSnapshot {
