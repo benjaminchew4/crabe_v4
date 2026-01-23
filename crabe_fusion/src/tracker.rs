@@ -15,9 +15,6 @@ pub struct Fusion {
 
 
 
-
-// TODO: frame buffer -> sort
-
 impl Fusion {
     pub fn tick(&mut self, input: InputSnapshot) -> WorldSnapshot {
         for vision_frame in input.vision_frames {
