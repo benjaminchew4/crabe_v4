@@ -19,26 +19,29 @@ pub struct Fusion {
 // TODO: frame buffer -> sort
 
 impl Fusion {
-    pub fn snapshot(&self) -> WorldSnapshot {
+    pub fn tick(&mut self, input: InputSnapshot) -> WorldSnapshot {
+        for vision_frame in input.vision_frames {
+            self.update_from_vision(input.vision_frame);
+        }
+        self.snapshot()
+    }
+
+    fn snapshot(&mut self) -> WorldSnapshot {
         WorldSnapshot {
-            allies: &self.allies.iter().map(|(id, estimator) | estimator.estimate().clone()),
-            enemies: &self.enemies.iter().map(|(id, estimator)| estimator.estimate().clone()),
+            allies: &self.allies.iter().map(|(id, estimator) | estimator.estimate().clone()).collect(),
+            enemies: &self.enemies.iter().map(|(id, estimator)| estimator.estimate().clone()).collect(),
             ball: &self.ball.estimate(),
             geometry: self.pending_geometry.take()
         }
     }
 
-    pub fn update(&mut self, input: InputSnapshot) {
-        self.update_from_vision()
-    }
-
-    pub fn update_from_vision(&mut self, frame: VisionFrame) {
+    fn update_from_vision(&mut self, frame: VisionFrame) {
         for robot in frame.allies {
             let tracker = self.allies
                 .entry(robot.id)
                 .or_insert_with(RobotTracker::default);
 
-            tracker.update(RobotObservation::Vision(robot));
+            tracker.update(RobotObservation::Vision(robot), timestamp);
         }
 
         for robot in frame.enemies {
@@ -46,11 +49,11 @@ impl Fusion {
                 .entry(robot.id)
                 .or_insert_with(RobotTracker::default);
 
-            tracker.update(RobotObservation::Vision(robot));
+            tracker.update(RobotObservation::Vision(robot), timestamp);
         }
 
         if let Some(ball) = frame.ball {
-            self.ball.update(ball, now);
+            self.ball.update(ball, timestamp);
         }
 
         if let Some(geometry) = frame.geometry {

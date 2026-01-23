@@ -7,3 +7,5 @@ pub enum RobotObservation {
     Vision(VisionRobot),
     // Odometry
 }
+
+struct SimpleRobotEstimator;
