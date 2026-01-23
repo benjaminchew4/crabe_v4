@@ -5,7 +5,7 @@ use crabe_framework::data::world::World;
 use crate::behavior_tree::Node;
 use crate::manager::Manager;
 use crate::role::Role;
-use crate::tactic::Context;
+use crate::strategy::Context;
 
 pub struct SimpleManager<'a> {
     strategies: HashMap<u8, Box<dyn Node<Context<'a>>>>,

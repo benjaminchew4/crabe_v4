@@ -10,4 +10,4 @@ pub struct Context<'a> {
     pub command: Option<Command>,
 }
 
-pub trait Tactic<'a> = Node<Context<'a>>;
+pub trait Strategy<'a> = Node<Context<'a>>;

@@ -1,5 +1,5 @@
 mod behavior_tree;
-pub mod tactic;
+pub mod strategy;
 pub mod manager;
 mod formation;
 mod role;

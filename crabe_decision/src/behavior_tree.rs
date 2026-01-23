@@ -5,16 +5,6 @@ pub enum State {
     Success
 }
 
-impl State {
-    fn opposite(&self) -> State {
-        match self {
-            State::Running => State::Running,
-            State::Failure => State::Success,
-            State::Success => State::Failure
-        }
-    }
-}
-
 pub trait Node<C> {
     fn tick(&mut self, ctx: &C) -> State;
 }

@@ -36,7 +36,7 @@ pub struct VisionGeometry {
 }
 
 pub struct VisionFrame {
-    geometry: Option<RawGeometry>,
-    robots: HashMap<u8, RawRobot>,
-    ball: Option<RawBall>,
+    geometry: Option<VisionGeometry>,
+    robots: HashMap<u8, VisionRobot>,
+    ball: Option<VisionBall>,
 }
