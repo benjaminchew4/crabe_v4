@@ -1,10 +1,16 @@
+mod kinematics;
+
 use crabe_framework::data::geometry::Geometry;
 use crabe_framework::data::input::InboundData;
 use crabe_framework::data::world::{AllyInfo, EnemyInfo, RobotMap};
 
 
+struct FilterContext<'a> {
+    pub referee: &'a RefereeSnapshot,
+}
+
 trait Filter {
-    fn filter(&self, world: &mut World) -> FilterData;
+    fn filter<'a>(&self, world: &mut World, fusion: FusionData) -> FilterData;
 }
 
 pub fn add(left: u64, right: u64) -> u64 {
