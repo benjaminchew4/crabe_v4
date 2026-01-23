@@ -5,15 +5,19 @@ pub type RobotTracker<T> = Tracker<Robot<T>, RobotObservation>;
 pub type BallTracker = Tracker<Ball, VisionBall>;
 
 pub const PACKET_BUFFER_SIZE: usize = 64;
-pub struct TrackingState {
+// TODO: name
+pub struct Fusion {
     pub allies: HashMap<u8, Box<dyn Estimator<Robot<AllyInfo>, RobotObservation>>>,
     pub enemies: HashMap<u8, Box<dyn Estimator<Robot<EnemyInfo>, RobotObservation>>>,
     pub ball: HashMap<u8, Box<dyn Estimator<Ball, VisionBall>>>,
 }
 
+
+
+
 // TODO: frame buffer -> sort
 
-impl TrackingState {
+impl Fusion {
     pub fn snapshot(&self) -> EntitySnapshot {
         EntitySnapshot {
             allies: &self.allies.iter().map(|(id, estimator) | estimator.estimate().clone()),
