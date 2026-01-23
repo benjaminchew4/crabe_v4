@@ -31,7 +31,7 @@ impl Fusion {
         for robot in frame.allies {
             let tracker = self.allies
                 .entry(robot.id)
-                .or_insert_with(RobotTracker::default);
+                .or_insert_with(RobotTracker::default); // TODO: select estimator from config
 
             tracker.update(RobotObservation::Vision(robot), timestamp);
         }
