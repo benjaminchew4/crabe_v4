@@ -1,13 +1,8 @@
-mod kinematics;
+pub mod filter;
 
 use crabe_framework::data::geometry::Geometry;
-use crabe_framework::data::input::InboundData;
-use crabe_framework::data::world::{AllyInfo, EnemyInfo, RobotMap};
-
-
-struct FilterContext<'a> {
-    pub referee: &'a RefereeSnapshot,
-}
+use crabe_framework::data::input::InputSnapshot;
+use crabe_framework::data::world::{AllyInfo, EnemyInfo, RobotMap, World};
 
 trait Filter {
     fn filter<'a>(&self, world: &mut World, fusion: FusionData) -> FilterData;

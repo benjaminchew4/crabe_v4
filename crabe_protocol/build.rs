@@ -13,31 +13,31 @@ fn compile_packet(filename: &str, protos: &[impl AsRef<Path>], includes: &[impl 
 }
 
 fn main() {
-    compile_packet(
-        "simulation_packet",
-        &[
-            "protobuf/simulation/ssl_simulation_control.proto",
-            "protobuf/simulation/ssl_simulation_robot_control.proto",
-            "protobuf/simulation/ssl_simulation_robot_feedback.proto",
-        ],
-        &["protobuf/simulation/"],
-    );
-
-    compile_packet(
-        "vision_packet",
-        &["protobuf/vision/messages_robocup_ssl_wrapper.proto"],
-        &["protobuf/vision"],
-    );
-
-    compile_packet(
-        "game_controller_packet",
-        &["protobuf/game_controller/ssl_gc_referee_message.proto"],
-        &["protobuf/game_controller"],
-    );
-
-    compile_packet(
-        "robot_packet",
-        &["protobuf/robot/base_wrapper.proto"],
-        &["protobuf/robot"],
-    );
+    // compile_packet(
+    //     "simulation_packet",
+    //     &[
+    //         "protobuf/simulation/ssl_simulation_control.proto",
+    //         "protobuf/simulation/ssl_simulation_robot_control.proto",
+    //         "protobuf/simulation/ssl_simulation_robot_feedback.proto",
+    //     ],
+    //     &["protobuf/simulation/"],
+    // );
+    // 
+    // compile_packet(
+    //     "vision_packet",
+    //     &["protobuf/vision/messages_robocup_ssl_wrapper.proto"],
+    //     &["protobuf/vision"],
+    // );
+    // 
+    // compile_packet(
+    //     "game_controller_packet",
+    //     &["protobuf/game_controller/ssl_gc_referee_message.proto"],
+    //     &["protobuf/game_controller"],
+    // );
+    // 
+    // compile_packet(
+    //     "robot_packet",
+    //     &["protobuf/robot/base_wrapper.proto"],
+    //     &["protobuf/robot"],
+    // );
 }

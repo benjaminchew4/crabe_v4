@@ -1,4 +1,4 @@
-use crate::data::input::InboundData;
+use crate::data::input::InputSnapshot;
 use crate::data::output::{CommandMap, FeedbackMap};
 use crate::data::tool::{ToolCommands, ToolData};
 use crate::data::world::World;
@@ -37,13 +37,13 @@ where
 /// Reads input data and returns a new `InboundData` struct with the processed data.
 /// such as odometry or infrared data.
 pub trait InputComponent: Component {
-    fn step(&mut self) -> InboundData;
+    fn step(&mut self) -> InputSnapshot;
 }
 /// The `FilterComponent` trait defines the methods required for a component that applies
 /// filters to the input data to remove noise, unwanted or unnecessary information.
 /// It processes `InboundData` and updates `World` struct with the desired information
 pub trait FilterComponent: Component {
-    fn step(&mut self, data: InboundData, world: &mut World);
+    fn step(&mut self, data: InputSnapshot, world: &mut World);
 }
 /// The `DecisionComponent` trait defines the methods required for a component that makes decisions
 /// for a SSL robot fleet based on the filtered input data.

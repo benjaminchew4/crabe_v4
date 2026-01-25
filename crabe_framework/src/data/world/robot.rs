@@ -66,14 +66,46 @@ pub struct Robot<T> {
     pub has_ball: bool,
     /// Additional information about the robot (can be `AllyInfo` or `EnemyInfo`)
     pub robot_info: T,
+    // The kinematics of the robot.
+    pub kinematics: RobotKinematics,
+    /// The timestamp indicating when this information was last updated.
+    pub timestamp: DateTime<Utc>,
+}
+
+impl<T> Robot<T> {
+    pub fn position(&self) -> Point2<f64> {
+        self.kinematics.pose.position
+    }
+
+    pub fn orientation(&self) -> f64 {
+        self.kinematics.pose.orientation
+    }
+
+    pub fn linear_velocity(&self) -> Vector2<f64> {
+        self.kinematics.velocity.linear
+    }
+
+    pub fn angular_velocity(&self) -> f64 {
+        self.kinematics.velocity.angular
+    }
+
+    pub fn linear_acceleration(&self) -> Vector2<f64> {
+        self.kinematics.acceleration.linear
+    }
+
+    pub fn angular_acceleration(&self) -> f64 {
+        self.kinematics.acceleration.angular
+    }
+}
+
+#[derive(Serialize, Clone, Default, Debug)]
+pub struct RobotKinematics {
     /// The current pose (position and orientation) of the robot.
     pub pose: Pose,
     /// The current velocity of the robot.
     pub velocity: RobotVelocity,
     /// The current acceleration of the robot.
     pub acceleration: RobotAcceleration,
-    /// The timestamp indicating when this information was last updated.
-    pub timestamp: DateTime<Utc>,
 }
 
 impl<T: Clone> Clone for Robot<T> {
@@ -82,10 +114,8 @@ impl<T: Clone> Clone for Robot<T> {
             id: self.id,
             has_ball: self.has_ball,
             robot_info: self.robot_info.clone(),
-            pose: self.pose.clone(),
-            velocity: self.velocity.clone(),
-            acceleration: self.acceleration.clone(),
             timestamp: self.timestamp,
+            kinematics: self.kinematics.clone(),
         }
     }
 }
@@ -93,11 +123,11 @@ impl<T: Clone> Clone for Robot<T> {
 impl<T> Robot<T> {
     /// Returns the distance from the robot to a given point.
     pub fn distance(&self, point: &Point2<f64>) -> f64 {
-        return (self.pose.position - point).norm();
+        return (self.position() - point).norm();
     }
 
     /// Returns the angle from the robot to a given point.
     pub fn angle_to(&self, point: Point2<f64>) -> f64 {
-        return angle_to_point(self.pose.position, point);
+        return angle_to_point(self.position(), point);
     }
 }

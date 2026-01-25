@@ -43,7 +43,7 @@ fn closest_to_ball<'a, T>(ball: &Ball, robots: &'a RobotMap<T>) -> Result<(&'a u
    let closest = robots.iter()
        .map(|(id, rob)| {
            let ball_pos = ball.position_2d();
-           (id, &rob.robot_info, distance(&rob.pose.position, &ball_pos))
+           (id, &rob.robot_info, distance(&rob.position(), &ball_pos))
        })
        .min_by(|some, other| some.2.total_cmp(&other.2));
 

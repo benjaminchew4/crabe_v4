@@ -16,3 +16,4 @@ pub mod tool;
 pub mod world;
 /// The referee module contains the different orders issued by a referee
 pub mod referee;
+pub mod fusion;

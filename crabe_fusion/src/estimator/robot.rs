@@ -1,10 +1,13 @@
 use crabe_framework::data::output::CommandMap;
-use crabe_framework::data::world::Robot;
-use crabe_input::vision::RawRobot;
-use crabe_io::raw::RawRobot;
+use crabe_framework::data::world::{Robot, RobotKinematics};
+use crabe_input::vision::VisionRobot;
+use crate::estimator::Estimator;
+
+pub trait RobotEstimator = Estimator<RobotKinematics, RobotObservation>;
 
 pub enum RobotObservation {
     Vision(VisionRobot),
+    // Tracked(TrackedRobot)
     // Odometry
 }
 

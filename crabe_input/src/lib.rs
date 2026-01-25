@@ -1,17 +1,30 @@
-mod event;
-pub mod vision;
+use std::collections::HashMap;
+use std::sync::mpsc::Receiver;
+use std::thread::JoinHandle;
+use crabe_framework::data::input::InputSnapshot;
+use crabe_framework::data::input::vision::VisionFrame;
+use crabe_framework::data::world::EntitySnapshot;
 
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
+pub struct InputProcessor {
+    input_events: Receiver<InputEvent>,
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+impl InputProcessor {
+    fn process(&mut self) -> InputSnapshot {
+        let mut vision_frames = Vec::new();
+        for input in self.input_events.try_iter() {
+            match input {
+                InputEvent::Vision(frame) => {
+                    vision_frames.push(frame);
+                }
+            }
+        }
 
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
+        //vision_frames.sort_by(); // TODO
+        InputSnapshot { vision_frames, gc_packet: vec![], feedback: Default::default() }
     }
+}
+
+pub enum InputEvent {
+    Vision(VisionFrame),
 }

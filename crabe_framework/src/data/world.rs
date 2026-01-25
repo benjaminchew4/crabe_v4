@@ -2,7 +2,7 @@ mod robot;
 
 use std::collections::HashMap;
 pub use self::robot::{
-    AllyInfo, EnemyInfo, Pose, Robot, RobotAcceleration, RobotMap, RobotVelocity,
+    AllyInfo, EnemyInfo, Pose, Robot, RobotKinematics, RobotAcceleration, RobotMap, RobotVelocity,
 };
 
 use serde_with::serde_as;
