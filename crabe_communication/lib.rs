@@ -2,10 +2,22 @@ pub mod decoder;
 pub mod receiver;
 pub mod transport;
 
-pub fn transceiver(
-    source: TransportSource,
-    tx: Sender<TransportOutEvent>,
-    rx: Receiver<TransportInEvent>,
-    transport: Box<dyn Transport>) {
+pub fn transport_loop(
+    ctx: TransportContext,
+    transport: Box<dyn Transport>,
+    stop: Arc<AtomicBool>,
+) {
 
+}
+
+pub struct TransportContext {
+    source: TransportSource,
+    tx: Sender<TransportInbound>,
+    rx: Receiver<TransporOutbound>,
+}
+
+impl TransportContext {
+    fn new() {
+
+    }
 }

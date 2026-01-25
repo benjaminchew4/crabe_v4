@@ -3,14 +3,19 @@ trait Adapter {
 }
 
 
-pub fn map_input(
+pub fn decode_and_dispatch_loop(
     rx: Receiver<TransportEvent>,
-    tx: Receiver<InputEvent>, adapter: HashMap<InputSource, Box<dyn Adapter>>) {
-    for event in rx.iter() {
-        let events = adapter.process_bytes(event, tx.clone());
-        if let Some(events) = events {
-            for event in events {
-                tx.send(event).unwrap();
+    tx: Receiver<InputEvent>,
+    adapter: HashMap<InputSource, Box<dyn Adapter>>,
+    stop: Arc<AtomicBool>,
+) {
+    while !stop.load(Ordering::Relaxed) {
+        for event in rx.iter() {
+            let events = adapter.process_bytes(event, tx.clone());
+            if let Some(events) = events {
+                for event in events {
+                    tx.send(event).unwrap();
+                }
             }
         }
     }
