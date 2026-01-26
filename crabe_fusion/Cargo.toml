@@ -1,0 +1,8 @@
+[package]
+name = "crabe_fusion"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+crabe_framework = { path = "../crabe_framework" }
+crabe_input = { path = "../crabe_input" }
