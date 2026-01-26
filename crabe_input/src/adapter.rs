@@ -1,23 +1,30 @@
-trait Adapter {
-    fn process_bytes(&self, bytes: &[u8], source: Source) -> Option<Vec<InputEvent>>;
+trait InputAdapter {
+    fn process_bytes(&self, bytes: &[u8]) -> Option<Vec<InputEvent>>;
 }
 
-
-pub fn decode_and_dispatch_loop(
+struct InputSystem {
     rx: Receiver<TransportEvent>,
-    tx: Receiver<InputEvent>,
-    adapter: HashMap<InputSource, Box<dyn Adapter>>,
-    stop: Arc<AtomicBool>,
-) {
-    while !stop.load(Ordering::Relaxed) {
-        for event in rx.iter() {
-            let events = adapter.process_bytes(event, tx.clone());
-            if let Some(events) = events {
-                for event in events {
-                    tx.send(event).unwrap();
+    tx: Sender<InputEvent>,
+    adapter: HashMap<Endpoint, Box<dyn InputAdapter>>,
+}
+
+impl System for InputSystem {
+    fn start(&mut self) {
+        while !stop.load(Ordering::Relaxed) {
+            for event in rx.iter() {
+                let adapter = adapter.get(event.source);
+                let events = adapter.process_bytes(event);
+                if let Some(events) = events {
+                    for event in events {
+                        tx.send(event).unwrap();
+                    }
                 }
             }
         }
+    }
+
+    fn shutdown(&mut self) {
+        stop.store(true, Ordering::Relaxed);
     }
 }
 
