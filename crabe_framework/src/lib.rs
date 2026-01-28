@@ -55,3 +55,4 @@ pub mod data;
 /// These constants are meant to be accessed and used by other CRAbE crates as a
 /// way of maintaining consistency across the project.
 pub mod constant;
+pub mod runnable;

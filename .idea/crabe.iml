@@ -10,6 +10,8 @@
       <sourceFolder url="file://$MODULE_DIR$/crabe_input/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/crabe_fusion/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/crabe_runtime/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/crabe_communication/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/crabe_output/src" isTestSource="false" />
       <excludeFolder url="file://$MODULE_DIR$/crabe_framework/target" />
       <excludeFolder url="file://$MODULE_DIR$/target" />
     </content>

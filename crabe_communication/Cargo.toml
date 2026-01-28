@@ -5,3 +5,7 @@ edition = "2024"
 
 [dependencies]
 crabe_framework = { path = "../crabe_framework" }
+crabe_protocol = { path = "../crabe_protocol" }
+socket2 = "0.6.2"
+prost = "0.12.1"
+log = "0.4.29"
