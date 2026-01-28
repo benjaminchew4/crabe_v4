@@ -9,6 +9,23 @@ pub enum TeamColor {
     Yellow,
 }
 
+#[derive(Debug, Copy, Clone, Serialize, Deserialize, Eq, PartialEq, Hash)]
+#[serde(rename_all = "camelCase")]
+pub enum TeamRole {
+    Allies,
+    Enemies
+}
+
+impl TeamRole {
+    /// Returns the associated color for the role
+    pub fn get_color(&self, current_color: TeamColor) -> TeamColor {
+        match self {
+            TeamRole::Allies => current_color,
+            TeamRole::Enemies => current_color.opposite(),
+        }
+    }
+}
+
 impl TeamColor {
     /// Returns the opposite color of the current color.
     pub fn opposite(&self) -> Self {

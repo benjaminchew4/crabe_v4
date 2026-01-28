@@ -4,6 +4,7 @@ use crate::data::output::FeedbackMap;
 use crabe_protocol::protobuf::game_controller_packet::Referee;
 use crabe_protocol::protobuf::vision_packet::SslWrapperPacket;
 use std::fmt::Debug;
+use crate::data::geometry::Geometry;
 use crate::data::input::vision::VisionFrame;
 
 /// Represents the data received by the software from external sources and
@@ -19,6 +20,7 @@ pub struct InputSnapshot {
     /// Simulator or USB Packet that provides feedback from the robot,
     /// such as odometry or infrared data.
     pub feedback: FeedbackMap,
+    pub geometry: Option<Geometry>
 }
 
 pub enum PacketSource {

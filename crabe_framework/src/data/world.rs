@@ -11,7 +11,7 @@ mod ball;
 pub use self::ball::{Ball, BallTouchInfo};
 
 mod team;
-pub use self::team::{Team, TeamColor};
+pub use self::team::{Team, TeamColor, TeamRole};
 
 pub mod game_data;
 pub mod game_state;

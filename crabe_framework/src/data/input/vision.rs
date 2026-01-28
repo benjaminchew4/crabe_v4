@@ -3,7 +3,7 @@ use chrono::{DateTime, Utc};
 use nalgebra::{Point2, Point3};
 use crabe_math::shape::{Arc, Line};
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct VisionFrameInfo {
     pub camera_id: u32,
     pub frame_number: u32,
@@ -13,14 +13,12 @@ pub struct VisionFrameInfo {
 #[derive(Debug)]
 pub struct VisionBall {
     pub position: Point3<f64>,
-    pub frame_info: VisionFrameInfo,
     pub confidence: f64,
 }
 
 #[derive(Debug)]
 pub struct VisionRobot {
     pub id: u8,
-    pub frame_info: VisionFrameInfo,
     pub position: Point2<f64>,
     pub orientation: f64,
     pub confidence: f64,
@@ -59,6 +57,7 @@ pub struct VisionGeometry {
 
 #[derive(Debug, Default)]
 pub struct VisionFrame {
+    pub info: VisionFrameInfo,
     pub blue_robots: HashMap<u8, VisionRobot>,
     pub yellow_robots: HashMap<u8, VisionRobot>,
     pub balls: Vec<VisionBall>,
