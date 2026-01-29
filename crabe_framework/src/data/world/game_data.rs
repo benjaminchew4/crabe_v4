@@ -1,4 +1,3 @@
-use crate::config::CommonConfig;
 use crate::data::world::{Team, TeamColor};
 use crate::data::referee::referee_orders::RefereeOrders;
 use serde::Serialize;
@@ -23,8 +22,8 @@ pub struct GameData {
 
 impl GameData {
     /// Creates a new `GameData` with the given `team_color` as the team color for the ally team, and the opposite team color for the enemy team.
-    pub fn new(team_color: TeamColor, config: &CommonConfig) -> Self {
-        let positive_half = if config.change_side {
+    pub fn new(team_color: TeamColor, change_side: bool) -> Self {
+        let positive_half = if change_side {
             team_color
         } else {
             team_color.opposite()

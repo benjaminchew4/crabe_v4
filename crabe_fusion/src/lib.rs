@@ -60,16 +60,16 @@ pub struct Fusion {
     allies: HashMap<u8, RobotEstimator>,
     enemies: HashMap<u8, RobotEstimator>,
     ball: BallEstimator,
-    new_ally: Box<dyn Fn(u8) -> RobotEstimator>,
-    new_enemy: Box<dyn Fn(u8) -> RobotEstimator>,
+    new_ally: Box<dyn Fn(u8) -> RobotEstimator + Send>,
+    new_enemy: Box<dyn Fn(u8) -> RobotEstimator + Send>,
 }
 
 impl Fusion {
     pub fn new(
         team_color: TeamColor,
         ball_estimator: BallEstimator,
-        new_ally:  impl Fn(u8) -> RobotEstimator + 'static,
-        new_enemy: impl Fn(u8) -> RobotEstimator + 'static,
+        new_ally:  impl Fn(u8) -> RobotEstimator + 'static + Send,
+        new_enemy: impl Fn(u8) -> RobotEstimator + 'static + Send,
     ) -> Self {
         Self {
             team_color,

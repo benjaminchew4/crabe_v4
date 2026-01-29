@@ -229,6 +229,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
 
 [[package]]
+name = "crabe_behavior"
+version = "0.1.0"
+dependencies = [
+ "crabe_framework",
+]
+
+[[package]]
 name = "crabe_communication"
 version = "0.1.0"
 dependencies = [
@@ -239,13 +246,6 @@ dependencies = [
  "nalgebra",
  "prost",
  "socket2",
-]
-
-[[package]]
-name = "crabe_decision"
-version = "0.1.0"
-dependencies = [
- "crabe_framework",
 ]
 
 [[package]]
@@ -296,6 +296,9 @@ dependencies = [
 [[package]]
 name = "crabe_output"
 version = "0.1.0"
+dependencies = [
+ "crabe_framework",
+]
 
 [[package]]
 name = "crabe_protocol"
@@ -312,9 +315,13 @@ version = "0.1.0"
 dependencies = [
  "clap",
  "conf",
+ "crabe_behavior",
  "crabe_communication",
+ "crabe_filter",
  "crabe_framework",
+ "crabe_fusion",
  "crabe_input",
+ "crabe_output",
  "serde",
 ]
 

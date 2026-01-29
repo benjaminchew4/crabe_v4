@@ -5,7 +5,7 @@ use crabe_framework::runnable::Runnable;
 use crabe_input::InputEmitters;
 use crate::config::endpoint::UdpConfig;
 
-pub fn setup(cfg: &UdpConfig, input: &InputEmitters) -> Result<impl Runnable, io::Error> {
+pub fn build_endpoint(cfg: &UdpConfig, input: &InputEmitters) -> Result<impl Runnable, io::Error> {
     let transport = UdpTransport::connect_multicast(cfg.ip, cfg.port)?;
     Ok(
         VisionReceiver::new(transport, input.frame_tx.clone(), input.geometry_tx.clone())

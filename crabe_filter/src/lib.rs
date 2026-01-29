@@ -5,6 +5,28 @@ use crabe_framework::data::geometry::Geometry;
 use crabe_framework::data::input::InputSnapshot;
 use crabe_framework::data::world::{AllyInfo, EnemyInfo, RobotMap, World};
 
-trait Filter {
+pub trait Filter: Send {
     fn apply(&self, world: &mut World, fusion: &FusionSnapshot);
+}
+
+impl Filter for FilterChain {
+    fn apply(&self, world: &mut World, fusion: &FusionSnapshot) {
+        for filters in &self.filters {
+            filters.apply(world, fusion);
+        }
+    }
+}
+
+pub struct FilterChain {
+    filters: Vec<Box<dyn Filter>>,
+}
+
+impl FilterChain {
+    pub fn new() -> Self {
+        FilterChain { filters: vec![] }
+    }
+
+    pub fn add_filter(&mut self, filter: impl Filter + 'static) {
+        self.filters.push(Box::new(filter));
+    }
 }

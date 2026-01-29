@@ -2,7 +2,6 @@
 <module type="EMPTY_MODULE" version="4">
   <component name="NewModuleRootManager">
     <content url="file://$MODULE_DIR$">
-      <sourceFolder url="file://$MODULE_DIR$/crabe_decision/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/crabe_framework/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/crabe_filter/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/crabe_math/src" isTestSource="false" />
@@ -12,6 +11,7 @@
       <sourceFolder url="file://$MODULE_DIR$/crabe_runtime/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/crabe_communication/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/crabe_output/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/crabe_behavior/src" isTestSource="false" />
       <excludeFolder url="file://$MODULE_DIR$/crabe_framework/target" />
       <excludeFolder url="file://$MODULE_DIR$/target" />
     </content>

@@ -1,20 +1,20 @@
-mod endpoints;
 mod config;
-mod task_manager;
 mod task;
+mod setup;
+mod runtime;
 
-use std::thread::JoinHandle;
-use crabe_framework::runnable::ThreadError;
+use crabe_input::InputCollector;
+use setup::endpoints;
+use crate::config::Config;
+use crate::task::TaskQueue;
 
 fn build_transports() {
 
 }
 
-pub struct ThreadGroup {
-    handles: Vec<JoinHandle<ThreadError>>,
+struct CrabeSystem {
+    input_collector: InputCollector,
 }
-
-
 fn main() {
     println!("Hello, world!");
 }

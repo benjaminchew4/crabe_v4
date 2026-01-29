@@ -1,5 +1,5 @@
 use std::thread;
-use std::thread::{spawn, JoinHandle};
+use std::thread::JoinHandle;
 use crabe_framework::runnable::{CancelToken, Runnable, ThreadError};
 
 pub struct TaskQueue {
@@ -15,8 +15,8 @@ impl TaskQueue {
         self.pending.push(Box::new(task));
     }
 
-    pub fn drain(self) -> Vec<Box<dyn Runnable>> {
-        self.pending
+    pub fn drain(&mut self) -> Vec<Box<dyn Runnable>> {
+        self.pending.drain(..).collect()
     }
 }
 
@@ -25,9 +25,14 @@ pub struct RunningTasks {
 }
 
 impl RunningTasks {
-    fn start_all(tasks: Vec<Box<dyn Runnable>>, cancel: CancelToken) -> RunningTasks {
+    pub fn start_all(tasks: impl IntoIterator<Item=Box<dyn Runnable>>, cancel: CancelToken) -> RunningTasks {
         Self {
-            handles: tasks.into_iter().map(|mut t| thread::spawn(move || t.run(cancel))).collect(),
+            handles: tasks.into_iter()
+                .map(|mut t| {
+                    let cancel = cancel.clone(); // clone for this thread
+                    thread::spawn(move || t.run(cancel)) // move into closure
+                })
+                .collect(),
         }
     }
 

@@ -19,7 +19,6 @@ pub mod stage_info;
 
 pub use self::game_data::GameData;
 
-use crate::config::CommonConfig;
 use crate::data::geometry::Geometry;
 
 use serde::Serialize;
@@ -50,29 +49,37 @@ pub struct World {
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct WorldSnapshot {
+    /// The current state of the game.
     pub data: GameData,
+    /// The geometry of the field, including its dimensions and the positions of goals and other areas.
+    pub geometry: Geometry,
+    /// A map of all the ally robots in the game, identified by their unique ID.
     #[serde_as(as = "Vec<(_, _)>")]
     pub allies_bot: RobotMap<AllyInfo>,
+    /// A map of all the enemy robots in the game, identified by their unique ID.
     #[serde_as(as = "Vec<(_, _)>")]
     pub enemies_bot: RobotMap<EnemyInfo>,
+    /// The current position and state of the ball, if it is visible.
     pub ball: Option<Ball>,
+    /// The team color of our team.
+    pub team_color: TeamColor,
+}
+
+pub struct WorldConfig {
+    team_color: TeamColor,
+    change_side: bool,
 }
 
 impl World {
-    /// Creates a new `World` instance based on a given `CommonConfig` instance.
-    pub fn with_config(config: &CommonConfig) -> Self {
-        let team_color = if config.yellow {
-            TeamColor::Yellow
-        } else {
-            TeamColor::Blue
-        };
+    /// Creates a new `World` instance
+    pub fn new(cfg: WorldConfig) -> Self {
         Self {
-            data: GameData::new(team_color, config),
+            data: GameData::new(cfg.team_color, cfg.change_side),
             geometry: Default::default(),
             allies_bot: Default::default(),
             enemies_bot: Default::default(),
             ball: None,
-            team_color,
+            team_color: cfg.team_color,
         }
     }
 
@@ -88,6 +95,8 @@ impl World {
             enemies_bot: self.enemies_bot.clone(),
             ball: self.ball.clone(),
             data: self.data.clone(),
+            team_color: self.team_color,
+            geometry: self.geometry.clone(),
         }
     }
 }

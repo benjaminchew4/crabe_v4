@@ -5,7 +5,7 @@ pub enum State {
     Success
 }
 
-pub trait Node<C> {
+pub trait Node<C>: Send {
     fn tick(&mut self, ctx: &C) -> State;
 }
 

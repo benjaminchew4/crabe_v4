@@ -15,13 +15,6 @@
 //! should not be used on its own. Please refer to the individual modules for
 //! more information and usage instructions.
 
-/// This module contains the structure of the configuration settings that are
-/// shared across multiple other crates in the CRAbE project. These settings are
-/// meant to be accessed and used by other CRAbE crates as a way of maintaining
-/// consistency across the project. Please refer to the documentation of
-/// individual settings for more information and usage instructions.
-pub mod config;
-
 /// This module contains traits and structs that defines the component
 /// architecture used in the CRAbE project.
 /// Components are building blocks that perform a specific task or set of related tasks,
@@ -35,7 +28,7 @@ pub mod config;
 ///
 /// New components can be added by creating additional crates that implement the
 /// necessary traits. For example, while the current implementation of
-/// crabe_decision uses a manager system, it is possible to implement the
+/// crabe_behavior uses a manager system, it is possible to implement the
 /// decision-making component using machine learning techniques by creating a
 /// new crate that implements the DecisionComponent trait.
 pub mod component;
