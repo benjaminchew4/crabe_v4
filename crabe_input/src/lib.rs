@@ -1,16 +1,16 @@
 use std::sync::mpsc::{Receiver, Sender};
 use crabe_framework::data::geometry::Geometry;
 use crabe_framework::data::input::InputSnapshot;
-use crabe_framework::data::input::vision::VisionFrame;
+use crabe_framework::data::input::vision::{VisionFrame, VisionGeometry};
 
 pub struct InputCollector {
     frame_rx: Receiver<VisionFrame>,
-    geometry_rx: Receiver<Geometry>,
+    geometry_rx: Receiver<VisionGeometry>,
 }
 
 pub struct InputProducer {
-    frame_tx: Sender<VisionFrame>,
-    geometry_tx: Sender<Geometry>,
+    pub frame_tx: Sender<VisionFrame>,
+    pub geometry_tx: Sender<VisionGeometry>,
 }
 
 impl InputCollector {

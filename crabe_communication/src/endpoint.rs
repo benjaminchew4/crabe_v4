@@ -1,4 +1,4 @@
-mod vision;
+pub mod vision;
 pub const BUFFER_SIZE: usize = 4096;
 
 use std::fmt::Display;

@@ -9,7 +9,7 @@ pub struct UdpTransport {
 }
 
 impl UdpTransport {
-    pub fn connect_udp_multicast(ip: Ipv4Addr, port: u16) -> Result<Self, Error> {
+    pub fn connect_multicast(ip: Ipv4Addr, port: u16) -> Result<Self, Error> {
         let socket = Socket::new(Domain::IPV4, Type::DGRAM, Some(Protocol::UDP))?;
         socket.set_reuse_address(true)?;
         socket.set_nonblocking(true)?;
@@ -18,7 +18,7 @@ impl UdpTransport {
         Ok(UdpTransport { socket: socket.into() })
     }
 
-    pub fn connect_udp(ip: Ipv4Addr, port: u16) -> Result<Self, Error> {
+    pub fn connect(ip: Ipv4Addr, port: u16) -> Result<Self, Error> {
         let socket = UdpSocket::bind(SocketAddr::new(Ipv4Addr::UNSPECIFIED.into(), 0))?;
         socket.set_nonblocking(true)?;
         socket.connect(SocketAddrV4::new(ip, port))?;

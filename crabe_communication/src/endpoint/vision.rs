@@ -1,12 +1,10 @@
 
-use std::io;
-use std::net::UdpSocket;
 use std::sync::mpsc::Sender;
 use crabe_framework::runnable::{CancelToken, Runnable, ThreadError};
-use crabe_protocol::protobuf::vision_packet::{SslDetectionBall, SslDetectionFrame, SslDetectionRobot, SslGeometryData, SslWrapperPacket};
+use crabe_protocol::protobuf::vision_packet::{SslDetectionFrame, SslDetectionRobot, SslGeometryData, SslWrapperPacket};
 use crate::endpoint::{EndpointError, BUFFER_SIZE};
 use prost::Message;
-use crabe_framework::data::input::vision::{VisionBall, VisionFrame, VisionFrameInfo, VisionGeometry, VisionRobot};
+use crabe_framework::data::input::vision::{VisionFrame, VisionFrameInfo, VisionGeometry, VisionRobot};
 use log::warn;
 use crate::mapping::vision::{map_frame, map_geometry};
 use crate::transport::Transport;
@@ -18,6 +16,14 @@ pub struct VisionReceiver<T> {
 }
 
 impl<T: Transport> VisionReceiver<T> {
+    pub fn new(transport: T, frame_tx: Sender<VisionFrame>, geometry_tx: Sender<VisionGeometry>) -> Self {
+        Self {
+            transport,
+            frame_tx,
+            geometry_tx
+        }
+    }
+
     fn try_recv(&mut self, buf: &mut [u8; BUFFER_SIZE]) -> Result<(), EndpointError> {
         let len = self.transport.recv(buf)?;
         let packet = SslWrapperPacket::decode(&buf[..len])
