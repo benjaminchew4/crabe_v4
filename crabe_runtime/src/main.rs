@@ -2,6 +2,7 @@ mod config;
 mod task;
 mod setup;
 mod runtime;
+mod pipeline;
 
 use crabe_input::InputCollector;
 use setup::endpoints;

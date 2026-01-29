@@ -1,5 +1,5 @@
 use crate::config::Config;
-use crate::runtime::CrabeRuntime;
+use crate::runtime::Runtime;
 use crate::task::TaskQueue;
 
 pub mod endpoints;
@@ -14,7 +14,7 @@ impl From<std::io::Error> for SetupError {
     }
 }
 
-fn setup_runtime(config: &Config) -> Result<CrabeRuntime, SetupError> {
+fn setup_runtime(config: &Config) -> Result<Runtime, SetupError> {
     let mut tasks = TaskQueue::new();
     let (input_collector, input_emitters) = crabe_input::make_system();
     let (output_dispatcher, output_receivers) = crabe_output::make_system();
