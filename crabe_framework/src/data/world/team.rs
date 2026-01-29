@@ -24,6 +24,10 @@ impl TeamRole {
             TeamRole::Enemies => current_color.opposite(),
         }
     }
+
+    pub fn all() -> [TeamRole; 2] {
+        [TeamRole::Allies, TeamRole::Enemies]
+    }
 }
 
 impl TeamColor {

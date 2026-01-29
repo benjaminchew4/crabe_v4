@@ -2,7 +2,6 @@ use std::time::Instant;
 use crabe_framework::data::input::vision::VisionRobot;
 use crabe_framework::data::output::CommandMap;
 use crabe_framework::data::world::{Robot, RobotKinematics};
-use crabe_input::vision::VisionRobot;
 use crate::estimator::Estimator;
 use crate::RobotFrameView;
 
@@ -21,7 +20,7 @@ impl<'a> Estimator<RobotKinematics, RobotObservation<'a>> for SimpleRobotEstimat
         todo!()
     }
 
-    fn estimate(&self) {
+    fn estimate(&self) -> RobotKinematics {
         todo!()
     }
 }

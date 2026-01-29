@@ -207,9 +207,11 @@ checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
 name = "crabe_communication"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "crabe_framework",
  "crabe_protocol",
  "log",
+ "nalgebra",
  "prost",
  "socket2",
 ]
@@ -282,6 +284,9 @@ dependencies = [
 [[package]]
 name = "crabe_runtime"
 version = "0.1.0"
+dependencies = [
+ "crabe_framework",
+]
 
 [[package]]
 name = "darling"

@@ -58,7 +58,7 @@ pub struct VisionGeometry {
 #[derive(Debug, Default)]
 pub struct VisionFrame {
     pub info: VisionFrameInfo,
-    pub blue_robots: HashMap<u8, VisionRobot>,
-    pub yellow_robots: HashMap<u8, VisionRobot>,
+    pub blue_robots: Vec<VisionRobot>,
+    pub yellow_robots: Vec<VisionRobot>,
     pub balls: Vec<VisionBall>,
 }

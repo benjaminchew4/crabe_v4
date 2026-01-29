@@ -1,6 +1,6 @@
 use std::collections::HashMap;
-use crate::role::Role;
+use crabe_framework::data::world::World;
 
-pub trait Plan {
-    fn tick<'a>(&mut self, world: &'a World) -> HashMap<u8, Box<dyn Tactic<'a>>>;
-}
+// pub trait Plan {
+//     fn tick<'a>(&mut self, world: &'a World) -> HashMap<u8, Box<dyn Tactic<'a>>>;
+// }

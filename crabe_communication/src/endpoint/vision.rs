@@ -4,22 +4,22 @@ use std::net::UdpSocket;
 use std::sync::mpsc::Sender;
 use crabe_framework::runnable::{CancelToken, Runnable, ThreadError};
 use crabe_protocol::protobuf::vision_packet::{SslDetectionBall, SslDetectionFrame, SslDetectionRobot, SslGeometryData, SslWrapperPacket};
-use crate::endpoint::{recv_udp, EndpointError, BUFFER_SIZE};
+use crate::endpoint::{EndpointError, BUFFER_SIZE};
 use prost::Message;
 use crabe_framework::data::input::vision::{VisionBall, VisionFrame, VisionFrameInfo, VisionGeometry, VisionRobot};
 use log::warn;
 use crate::mapping::vision::{map_frame, map_geometry};
+use crate::transport::Transport;
 
-
-struct VisionReceiver {
-    socket: UdpSocket,
+pub struct VisionReceiver<T> {
+    transport: T,
     frame_tx: Sender<VisionFrame>,
     geometry_tx: Sender<VisionGeometry>,
 }
 
-impl VisionReceiver {
+impl<T: Transport> VisionReceiver<T> {
     fn try_recv(&mut self, buf: &mut [u8; BUFFER_SIZE]) -> Result<(), EndpointError> {
-        let (len, _addr) = recv_udp(&self.socket, buf)?;
+        let len = self.transport.recv(buf)?;
         let packet = SslWrapperPacket::decode(&buf[..len])
             .map_err(EndpointError::Decode)?;
         if let Some(raw_frame) = packet.detection {
@@ -36,7 +36,7 @@ impl VisionReceiver {
     }
 }
 
-impl Runnable for VisionReceiver {
+impl<T: Transport> Runnable for VisionReceiver<T> {
     fn run(&mut self, cancel: CancelToken) -> Result<(), ThreadError> {
         let mut buf = [0u8; BUFFER_SIZE];
         while !cancel.is_cancelled() {

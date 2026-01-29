@@ -3,8 +3,6 @@ use crabe_framework::data::world::{Ball};
 use crate::BallFrameView;
 use crate::estimator::Estimator;
 
-pub trait BallEstimator<'a> = Estimator<Ball, BallFrameView>;
-
 pub struct SimpleBallEstimator {
 
 }
@@ -14,7 +12,7 @@ impl<'a> Estimator<Ball, BallObservation<'a>> for SimpleBallEstimator {
         todo!()
     }
 
-    fn estimate(&self) {
+    fn estimate(&self) -> Ball {
         todo!()
     }
 }

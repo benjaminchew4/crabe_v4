@@ -1,24 +1,10 @@
 pub mod filter;
 
+use crabe_framework::data::fusion::FusionSnapshot;
 use crabe_framework::data::geometry::Geometry;
 use crabe_framework::data::input::InputSnapshot;
 use crabe_framework::data::world::{AllyInfo, EnemyInfo, RobotMap, World};
 
 trait Filter {
-    fn filter<'a>(&self, world: &mut World, fusion: FusionData) -> FilterData;
-}
-
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
-    }
+    fn apply(&self, world: &mut World, fusion: &FusionSnapshot);
 }

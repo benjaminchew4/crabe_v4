@@ -5,7 +5,7 @@ use crate::data::world::{Ball, RobotKinematics};
 pub struct KinematicsSnapshot {
     pub allies: HashMap<u8, RobotKinematics>,
     pub enemies: HashMap<u8, RobotKinematics>,
-    pub ball: Ball
+    pub ball: Option<Ball>
 }
 
 pub struct FusionSnapshot {

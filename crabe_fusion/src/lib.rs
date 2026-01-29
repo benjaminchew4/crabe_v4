@@ -13,7 +13,7 @@ type RobotEstimator =
 Box<dyn for<'a> Estimator<RobotKinematics, RobotObservation<'a>> + Send>;
 
 type BallEstimator =
-Box<dyn for<'a> Estimator<Ball, BallObservation<'a>> + Send>;
+Box<dyn for<'a> Estimator<Option<Ball>, BallObservation<'a>> + Send>;
 
 struct BallFrameView<'a> {
     frame_info: &'a VisionFrameInfo,
@@ -34,12 +34,13 @@ fn iter_frame_balls<'a>(frames: impl IntoIterator<Item = &'a VisionFrame>) -> im
                     frame_info: &frame.info,
                     data: ball,
                 })
+
         })
 }
 
 fn iter_frame_robots<'a>(
     frames: impl IntoIterator<Item = &'a VisionFrame>,
-    team_color: TeamColor) -> impl Iterator<Item = (u8, RobotFrameView<'a>)> {
+    team_color: TeamColor) -> impl Iterator<Item = RobotFrameView<'a>> {
     frames
         .into_iter()
         .flat_map(move |frame| {
@@ -47,10 +48,10 @@ fn iter_frame_robots<'a>(
                 TeamColor::Blue => &frame.blue_robots,
                 TeamColor::Yellow => &frame.yellow_robots,
             };
-            robots.iter().map(move |(id, robot)| (*id, RobotFrameView {
+            robots.iter().map(move |robot| RobotFrameView {
                 frame_info: &frame.info,
                 data: robot,
-            }))
+            })
         })
 }
 
@@ -59,31 +60,30 @@ pub struct Fusion {
     allies: HashMap<u8, RobotEstimator>,
     enemies: HashMap<u8, RobotEstimator>,
     ball: BallEstimator,
-
     new_ally: Box<dyn Fn(u8) -> RobotEstimator>,
     new_enemy: Box<dyn Fn(u8) -> RobotEstimator>,
 }
 
 impl Fusion {
-    pub fn new(team_color: TeamColor, ball_estimator:
-        impl for<'a> Estimator<Ball, BallObservation<'a>> + Send>,
-    new_ally:  impl Fn(u8) -> RobotEstimator,
-               new_enemy: impl Fn(u8) -> RobotEstimator,
+    pub fn new(
+        team_color: TeamColor,
+        ball_estimator: BallEstimator,
+        new_ally:  impl Fn(u8) -> RobotEstimator + 'static,
+        new_enemy: impl Fn(u8) -> RobotEstimator + 'static,
     ) -> Self {
         Self {
             team_color,
             allies: Default::default(),
             enemies: Default::default(),
-            ball: Box::new(()),
-            new_ally,
-            new_enemy,
+            ball: ball_estimator,
+            new_ally: Box::new(new_ally),
+            new_enemy: Box::new(new_enemy),
         }
     }
 
 
     pub fn tick(&mut self, input: InputSnapshot) -> FusionSnapshot {
-
-        self.update_from_vision(input.vision_frames);
+        self.update_from_vision(&input.vision_frames);
 
         FusionSnapshot {
             kinematics: self.snapshot(),
@@ -93,31 +93,31 @@ impl Fusion {
 
     fn snapshot(&self) -> KinematicsSnapshot {
         KinematicsSnapshot {
-            allies: self.allies.iter().map(|(id, estimator) | estimator.estimate().clone()).collect(),
-            enemies: self.enemies.iter().map(|(id, estimator)| estimator.estimate().clone()).collect(),
+            allies: self.allies.iter().map(|(id, estimator) | (*id, estimator.estimate().clone())).collect(),
+            enemies: self.enemies.iter().map(|(id, estimator)| (*id, estimator.estimate().clone())).collect(),
             ball: self.ball.estimate(),
         }
     }
 
-    fn update_from_vision<'a>(&mut self, frames: impl IntoIterator<Item = &'a VisionFrame>) {
-        for &role in &[TeamRole::Allies, TeamRole::Enemies] {
+    fn update_from_vision<'a>(&mut self, frames: &[VisionFrame]) {
+        for role in TeamRole::all() {
             let team_color = self.team_color;
 
             let (estimators, maker) = match role {
-                TeamRole::Allies => (&mut self.allies, self.new_ally),
-                TeamRole::Enemies => (&mut self.enemies, self.new_enemy),
+                TeamRole::Allies => (&mut self.allies, &self.new_ally),
+                TeamRole::Enemies => (&mut self.enemies, &self.new_enemy),
             };
 
 
-            for (id, robot) in iter_frame_robots(&frames, team_color) {
+            for robot in iter_frame_robots(frames, team_color) {
                 let estimator = estimators
-                    .entry(id)
-                    .or_insert_with(|| maker(id));
+                    .entry(robot.data.id)
+                    .or_insert_with(|| maker(robot.data.id));
                 estimator.update(RobotObservation::Vision(robot));
             }
         }
 
-        for ball in iter_frame_balls(&frames) {
+        for ball in iter_frame_balls(frames) {
             self.ball.update(BallObservation::Vision(ball));
         }
     }

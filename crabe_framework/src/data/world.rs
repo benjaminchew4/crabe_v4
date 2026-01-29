@@ -46,6 +46,18 @@ pub struct World {
     pub team_color: TeamColor,
 }
 
+#[serde_as]
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct WorldSnapshot {
+    pub data: GameData,
+    #[serde_as(as = "Vec<(_, _)>")]
+    pub allies_bot: RobotMap<AllyInfo>,
+    #[serde_as(as = "Vec<(_, _)>")]
+    pub enemies_bot: RobotMap<EnemyInfo>,
+    pub ball: Option<Ball>,
+}
+
 impl World {
     /// Creates a new `World` instance based on a given `CommonConfig` instance.
     pub fn with_config(config: &CommonConfig) -> Self {
@@ -64,19 +76,18 @@ impl World {
         }
     }
 
-    pub fn update_entities(&mut self, entities: EntitySnapshot) {
-        self.allies_bot = entities.allies;
-        self.enemies_bot = entities.enemies;
-        self.ball = entities.ball;
+    pub fn restore(&mut self, snapshot: WorldSnapshot) {
+        self.allies_bot = snapshot.allies_bot;
+        self.enemies_bot = snapshot.enemies_bot;
+        self.ball = snapshot.ball;
     }
-
-    pub fn update_geometry(&mut self, geometry: Geometry) {
-        self.geometry = geometry;
+    
+    pub fn snapshot(&self) -> WorldSnapshot {
+        WorldSnapshot {
+            allies_bot: self.allies_bot.clone(),
+            enemies_bot: self.enemies_bot.clone(),
+            ball: self.ball.clone(),
+            data: self.data.clone(),
+        }
     }
-}
-
-pub struct EntitySnapshot {
-    allies: RobotMap<AllyInfo>,
-    enemies: RobotMap<EnemyInfo>,
-    ball: Option<Ball>,
 }
