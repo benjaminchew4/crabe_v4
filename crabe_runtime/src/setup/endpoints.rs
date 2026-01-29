@@ -4,7 +4,7 @@ use crabe_communication::endpoints::vision::VisionReceiver;
 use crabe_communication::transports::udp::UdpTransport;
 use crabe_input::InputEmitters;
 use crabe_output::OutputReceivers;
-use crate::config::endpoint::EndpointConfig;
+use crate::config::endpoints::EndpointConfig;
 use crate::task::TaskQueue;
 pub mod vision;
 pub fn setup(cfg: &EndpointConfig,

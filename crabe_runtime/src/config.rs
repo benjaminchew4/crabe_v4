@@ -1,9 +1,9 @@
-pub mod endpoint;
+pub mod endpoints;
 
 use std::net::Ipv4Addr;
 use conf::Conf;
 use crabe_framework::data::world::TeamColor;
-use crate::config::endpoint::EndpointConfig;
+use crate::config::endpoints::EndpointConfig;
 
 //#[derive(Conf)]
 pub struct Config {
