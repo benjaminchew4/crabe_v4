@@ -4,4 +4,9 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+clap = { version = "4.5.55", features = ["derive"] }
+conf = "0.4.5"
 crabe_framework = { path = "../crabe_framework" }
+crabe_communication = { path = "../crabe_communication" }
+crabe_input = { path = "../crabe_input" }
+serde = { version = "1.0.228", features = ["derive"] }

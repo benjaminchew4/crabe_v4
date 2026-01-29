@@ -16,18 +16,9 @@ pub struct InputSnapshot {
     pub vision_frames: Vec<VisionFrame>,
     /// Game controller packet received by the software. This can come from
     /// SSL-Game-Controller.
-    pub gc_packet: Vec<Referee>,
+    pub referee: Vec<Referee>,
     /// Simulator or USB Packet that provides feedback from the robot,
     /// such as odometry or infrared data.
     pub feedback: FeedbackMap,
     pub geometry: Option<Geometry>
-}
-
-pub enum PacketSource {
-    Vision,
-    GameController
-}
-
-pub struct PacketEvent {
-    
 }
