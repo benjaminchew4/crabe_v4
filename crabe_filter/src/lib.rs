@@ -1,4 +1,4 @@
-pub mod filter;
+pub mod filters;
 
 use crabe_framework::data::fusion::FusionSnapshot;
 use crabe_framework::data::geometry::Geometry;

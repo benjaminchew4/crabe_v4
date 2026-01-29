@@ -1,3 +1,3 @@
-pub mod transport;
+pub mod transports;
 mod mapping;
-pub mod endpoint;
+pub mod endpoints;

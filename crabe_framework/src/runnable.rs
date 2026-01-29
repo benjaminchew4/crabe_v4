@@ -1,6 +1,6 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 
-pub trait Runnable {
+pub trait Runnable: Send + 'static {
     fn run(&mut self, cancel: CancelToken) -> Result<(), ThreadError>;
 }
 

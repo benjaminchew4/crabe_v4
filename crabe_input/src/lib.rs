@@ -8,7 +8,7 @@ pub struct InputCollector {
     geometry_rx: Receiver<VisionGeometry>,
 }
 
-pub struct InputProducer {
+pub struct InputEmitters {
     pub frame_tx: Sender<VisionFrame>,
     pub geometry_tx: Sender<VisionGeometry>,
 }
@@ -26,7 +26,7 @@ impl InputCollector {
     }
 }
 
-pub fn make_system() -> (InputCollector, InputProducer) {
+pub fn make_system() -> (InputCollector, InputEmitters) {
     let (frame_tx, frame_rx) = std::sync::mpsc::channel();
     let (geometry_tx, geometry_rx) = std::sync::mpsc::channel();
 
@@ -35,8 +35,10 @@ pub fn make_system() -> (InputCollector, InputProducer) {
             frame_rx,
             geometry_rx,
         },
-        InputProducer {
+        
+        InputEmitters {
             frame_tx,
             geometry_tx
-    })
+        }
+    )
 }

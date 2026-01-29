@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 use crate::data::geometry::Geometry;
+use crate::data::input::vision::VisionGeometry;
 use crate::data::world::{Ball, RobotKinematics};
 
 pub struct KinematicsSnapshot {
@@ -10,5 +11,5 @@ pub struct KinematicsSnapshot {
 
 pub struct FusionSnapshot {
     pub kinematics: KinematicsSnapshot,
-    pub geometry: Option<Geometry>
+    pub geometry: Option<VisionGeometry>
 }

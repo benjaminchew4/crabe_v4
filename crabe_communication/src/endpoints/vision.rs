@@ -2,12 +2,12 @@
 use std::sync::mpsc::Sender;
 use crabe_framework::runnable::{CancelToken, Runnable, ThreadError};
 use crabe_protocol::protobuf::vision_packet::{SslDetectionFrame, SslDetectionRobot, SslGeometryData, SslWrapperPacket};
-use crate::endpoint::{EndpointError, BUFFER_SIZE};
+use crate::endpoints::{EndpointError, BUFFER_SIZE};
 use prost::Message;
 use crabe_framework::data::input::vision::{VisionFrame, VisionFrameInfo, VisionGeometry, VisionRobot};
 use log::warn;
 use crate::mapping::vision::{map_frame, map_geometry};
-use crate::transport::Transport;
+use crate::transports::Transport;
 
 pub struct VisionReceiver<T> {
     transport: T,
@@ -15,7 +15,7 @@ pub struct VisionReceiver<T> {
     geometry_tx: Sender<VisionGeometry>,
 }
 
-impl<T: Transport> VisionReceiver<T> {
+impl<T: Transport + Send + 'static> VisionReceiver<T> {
     pub fn new(transport: T, frame_tx: Sender<VisionFrame>, geometry_tx: Sender<VisionGeometry>) -> Self {
         Self {
             transport,
@@ -42,7 +42,7 @@ impl<T: Transport> VisionReceiver<T> {
     }
 }
 
-impl<T: Transport> Runnable for VisionReceiver<T> {
+impl<T: Transport + Send + 'static> Runnable for VisionReceiver<T> {
     fn run(&mut self, cancel: CancelToken) -> Result<(), ThreadError> {
         let mut buf = [0u8; BUFFER_SIZE];
         while !cancel.is_cancelled() {
