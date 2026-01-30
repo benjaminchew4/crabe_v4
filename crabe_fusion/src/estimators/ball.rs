@@ -1,7 +1,7 @@
 use crabe_framework::data::input::vision::VisionBall;
 use crabe_framework::data::world::{Ball};
 use crate::BallFrameView;
-use crate::estimator::Estimator;
+use crate::estimators::Estimator;
 
 pub struct SimpleBallEstimator {
 

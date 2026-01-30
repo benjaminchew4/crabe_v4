@@ -2,7 +2,7 @@ use std::time::Instant;
 use crabe_framework::data::input::vision::VisionRobot;
 use crabe_framework::data::output::CommandMap;
 use crabe_framework::data::world::{Robot, RobotKinematics};
-use crate::estimator::Estimator;
+use crate::estimators::Estimator;
 use crate::RobotFrameView;
 
 //pub trait RobotEstimator = Estimator<RobotKinematics, RobotObservation>;

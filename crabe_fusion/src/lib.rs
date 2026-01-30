@@ -1,4 +1,4 @@
-mod estimator;
+mod estimators;
 
 use std::collections::HashMap;
 use crabe_framework::data::fusion::{FusionSnapshot, KinematicsSnapshot};
@@ -6,9 +6,9 @@ use crabe_framework::data::geometry::Geometry;
 use crabe_framework::data::input::InputSnapshot;
 use crabe_framework::data::input::vision::{VisionBall, VisionFrame, VisionFrameInfo, VisionRobot};
 use crabe_framework::data::world::{AllyInfo, Ball, EnemyInfo, Robot, RobotKinematics, RobotMap, TeamColor, TeamRole};
-use crate::estimator::ball::BallObservation;
-use crate::estimator::Estimator;
-use crate::estimator::robot::{RobotObservation, SimpleRobotEstimator};
+use crate::estimators::ball::BallObservation;
+use crate::estimators::Estimator;
+use crate::estimators::robot::{RobotObservation, SimpleRobotEstimator};
 type RobotEstimator =
 Box<dyn for<'a> Estimator<RobotKinematics, RobotObservation<'a>> + Send>;
 

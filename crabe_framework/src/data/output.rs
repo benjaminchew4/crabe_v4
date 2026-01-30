@@ -46,7 +46,31 @@ pub struct Command {
     pub dribbler: f32,
 }
 
+impl Command {
+    fn apply() {
 
+    }
+}
+
+pub struct CommandPatch {
+    /// Velocity forward in m.s-1 (towards the dribbler)
+    pub forward_velocity: Option<f32>,
+    /// Velocity to the left in m.s-1
+    pub left_velocity: Option<f32>,
+    /// Angular velocity rad.s-1 in (counter-clockwise)
+    pub angular_velocity: Option<f32>,
+    /// Order to charge the capacitor of the robot
+    pub charge: Option<bool>,
+    /// Order to kick the ball, if None doesn't KICK
+    pub kick: Option<Kick>,
+    /// Dribbler speed in rounds per minute rpm
+    pub dribbler: Option<f32>,
+}
+
+impl Into<Command> for CommandPatch {
+    fn into(self) -> Command {
+    }
+}
 pub struct OutputBatch {
     pub commands: CommandMap,
     pub world_snapshot: WorldSnapshot

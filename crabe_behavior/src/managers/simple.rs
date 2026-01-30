@@ -3,8 +3,8 @@ use crabe_framework::data::output::CommandMap;
 use crabe_framework::data::tool::ToolData;
 use crabe_framework::data::world::World;
 use crate::behavior_tree::Node;
-use crate::manager::Manager;
-use crate::strategy::Context;
+use crate::behaviors::Context;
+use crate::managers::Manager;
 
 pub struct SimpleManager {
     strategies: HashMap<u8, Box<dyn for<'a> Node<Context<'a>>>>,
@@ -22,6 +22,10 @@ impl Manager for SimpleManager {
             };
 
             strategy.tick(&ctx);
+
+            if let Some(command) = ctx.command {
+                commands.insert(*robot_id, command);
+            }
 
         }
         //     let role = self.roles.get_mut(&robot_id).cloned();

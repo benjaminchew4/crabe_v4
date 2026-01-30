@@ -28,7 +28,7 @@
 ///
 /// New components can be added by creating additional crates that implement the
 /// necessary traits. For example, while the current implementation of
-/// crabe_behavior uses a manager system, it is possible to implement the
+/// crabe_behavior uses a managers system, it is possible to implement the
 /// decision-making component using machine learning techniques by creating a
 /// new crate that implements the DecisionComponent trait.
 pub mod component;

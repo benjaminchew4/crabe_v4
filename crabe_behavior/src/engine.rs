@@ -1,6 +1,6 @@
 use crabe_framework::data::output::CommandMap;
 use crabe_framework::data::world::World;
-use crate::manager::Manager;
+use crate::managers::Manager;
 
 pub struct BehaviorEngine {
     manager: Box<dyn Manager>
