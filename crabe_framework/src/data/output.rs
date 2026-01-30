@@ -46,12 +46,26 @@ pub struct Command {
     pub dribbler: f32,
 }
 
-impl Command {
-    fn apply() {
-
+impl From<CommandPatch> for Command {
+    fn from(patch: CommandPatch) -> Self {
+        let mut cmd: Self = Default::default();
+        cmd.apply(patch);
+        cmd
     }
 }
 
+impl Command {
+    pub fn apply(&mut self, patch: CommandPatch) {
+        self.forward_velocity = patch.forward_velocity.unwrap_or(self.forward_velocity);
+        self.left_velocity = patch.left_velocity.unwrap_or(self.left_velocity);
+        self.angular_velocity = patch.angular_velocity.unwrap_or(self.angular_velocity);
+        self.charge = patch.charge.unwrap_or(self.charge);
+        self.kick = patch.kick.or(self.kick);
+        self.dribbler = patch.dribbler.unwrap_or(self.dribbler);
+    }
+}
+
+#[derive(Clone, Copy, Default)]
 pub struct CommandPatch {
     /// Velocity forward in m.s-1 (towards the dribbler)
     pub forward_velocity: Option<f32>,
@@ -67,10 +81,6 @@ pub struct CommandPatch {
     pub dribbler: Option<f32>,
 }
 
-impl Into<Command> for CommandPatch {
-    fn into(self) -> Command {
-    }
-}
 pub struct OutputBatch {
     pub commands: CommandMap,
     pub world_snapshot: WorldSnapshot

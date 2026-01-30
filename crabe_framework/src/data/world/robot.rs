@@ -73,6 +73,7 @@ pub struct Robot<T> {
 }
 
 impl<T> Robot<T> {
+    pub fn pose(&self) -> &Pose { &self.kinematics.pose }
     pub fn position(&self) -> Point2<f64> {
         self.kinematics.pose.position
     }

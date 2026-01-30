@@ -6,7 +6,7 @@ pub enum State {
 }
 
 pub trait Node<C>: Send {
-    fn tick(&mut self, ctx: &C) -> State;
+    fn tick(&mut self, ctx: &mut C) -> State;
 }
 
 pub struct Sequencer<C> {
@@ -16,7 +16,7 @@ pub struct Sequencer<C> {
 }
 
 impl<C> Sequencer<C> {
-    fn new(children: Vec<Box<dyn Node<C>>>, check_state: State) -> Sequencer<C> {
+    pub(crate) fn new(children: Vec<Box<dyn Node<C>>>, check_state: State) -> Sequencer<C> {
         Self {
             index: 0,
             children,
@@ -34,7 +34,7 @@ impl<C> Sequencer<C> {
 }
 
 impl<C> Node<C> for Sequencer<C> {
-    fn tick(&mut self, ctx: &C) -> State {
+    fn tick(&mut self, ctx: &mut C) -> State {
         let mut state = State::Success; // TODO
         while self.index < self.children.len() {
             state = self.children[self.index].tick(ctx);
@@ -62,7 +62,7 @@ impl<C> Parallel<C> {
 }
 
 impl<C> Node<C> for Parallel<C> {
-    fn tick(&mut self, ctx: &C) -> State {
+    fn tick(&mut self, ctx: &mut C) -> State {
         let mut state = State::Success;
         for child in &mut self.children {
             match child.tick(ctx) {

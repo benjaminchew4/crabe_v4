@@ -1,6 +1,8 @@
 mod robot;
 
 use std::collections::HashMap;
+use std::time::Instant;
+use chrono::DateTime;
 pub use self::robot::{
     AllyInfo, EnemyInfo, Pose, Robot, RobotKinematics, RobotAcceleration, RobotMap, RobotVelocity,
 };
@@ -43,6 +45,8 @@ pub struct World {
     pub ball: Option<Ball>,
     /// The team color of our team.
     pub team_color: TeamColor,
+    #[serde(skip)]
+    pub timestamp: Instant,
 }
 
 #[serde_as]
@@ -80,6 +84,7 @@ impl World {
             enemies_bot: Default::default(),
             ball: None,
             team_color: cfg.team_color,
+            timestamp: Instant::now(), // TODO: don't forget to update
         }
     }
 
@@ -87,6 +92,7 @@ impl World {
         self.allies_bot = snapshot.allies_bot;
         self.enemies_bot = snapshot.enemies_bot;
         self.ball = snapshot.ball;
+        // TODO
     }
     
     pub fn snapshot(&self) -> WorldSnapshot {

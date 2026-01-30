@@ -5,4 +5,5 @@ edition = "2024"
 
 [dependencies]
 crabe_framework = { path = "../crabe_framework" }
-nalgebra = "0.34.1"
+nalgebra = "0.34"
+crabe_math = { path = "../crabe_math" }
