@@ -296,9 +296,6 @@ dependencies = [
 [[package]]
 name = "crabe_output"
 version = "0.1.0"
-dependencies = [
- "crabe_framework",
-]
 
 [[package]]
 name = "crabe_protocol"
