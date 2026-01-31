@@ -1,7 +1,7 @@
 use crate::behaviors::{Behavior, Context, Node, State};
 
 pub struct Parallel {
-    pub(super)children: Vec<Node>,
+    children: Vec<Node>,
     policy: FinishPolicy
 }
 
