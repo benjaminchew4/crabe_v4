@@ -8,8 +8,8 @@ impl Behavior for ClampTarget {
         let target = &mut ctx.target;
         let goal_half_width = ctx.world.geometry.ally_goal.width / 2.0;
         if goal_half_width > ctx.world.geometry.robot_radius {
-            target.y = target
-                .y
+            target.position.y = target.
+                position.y
                 .clamp(-goal_half_width + ctx.world.geometry.robot_radius,
                        goal_half_width - ctx.world.geometry.robot_radius);
         }

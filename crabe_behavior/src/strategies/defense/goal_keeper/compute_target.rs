@@ -39,8 +39,7 @@ impl Behavior for ComputeTarget {
         }
 
         ctx.target.orientation = vectors::angle_to_point(robot.position(), orientation_target);
-        ctx.target.x = target.x;
-        ctx.target.y = target.y;
+        ctx.target.position = target;
 
         State::Success
     }

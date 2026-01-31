@@ -53,7 +53,7 @@ impl MoveTo {
         // set the target position and orientation to the current position and orientation of the robot if they are not set
 
         // calculate position command
-        let target = Point2::new(ctx.target.x, ctx.target.y);
+        let target = ctx.target.position;
         //_tools.annotations.add_circle(vec!["target".to_string(), id.to_string()].join("-"),Circle::new(target, 0.1));
         let target_in_robot = ti * Point2::new(target.x, target.y);
         order.x = target_in_robot[0];

@@ -2,6 +2,7 @@ pub mod actions;
 pub mod composites;
 
 use std::time::Instant;
+use nalgebra::Point2;
 use crabe_framework::data::output::CommandPatch;
 use crabe_framework::data::world::{AllyInfo, Robot, World};
 use crate::behaviors::composites::flow::Flow;
@@ -16,8 +17,7 @@ pub enum State {
 
 #[derive(Default)]
 pub struct Target {
-    pub x: f64,
-    pub y: f64,
+    pub position: Point2<f64>,
     pub orientation: f64
 }
 
