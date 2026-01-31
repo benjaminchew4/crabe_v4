@@ -1,5 +1,6 @@
 pub mod actions;
 pub mod composites;
+mod conditions;
 
 use std::time::Instant;
 use nalgebra::Point2;
@@ -7,6 +8,7 @@ use crabe_framework::data::output::CommandPatch;
 use crabe_framework::data::world::{AllyInfo, Robot, World};
 use crate::behaviors::composites::flow::Flow;
 use crate::behaviors::composites::parallel::Parallel;
+use crate::behaviors::conditions::Condition;
 
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub enum State {
@@ -48,7 +50,8 @@ pub trait Behavior: Send {
 pub enum Node {
     Parallel(Parallel),
     Flow(Flow),
-    Leaf(Box<dyn Behavior>),
+    Action(Box<dyn Behavior>),
+    Condition(Condition),
 }
 
 impl Node {
@@ -66,13 +69,18 @@ impl Behavior for Node {
         match self {
             Node::Parallel(parallel) => parallel.tick(ctx),
             Node::Flow(sequencer) => sequencer.tick(ctx),
-            Node::Leaf(leaf) => leaf.tick(ctx),
+            Node::Action(leaf) => leaf.tick(ctx),
+            Node::Condition(condition) => condition.tick(ctx)
         }
     }
 }
 
-pub fn leaf<B: Behavior + 'static>(b: B) -> Node {
-    Node::Leaf(Box::new(b))
+pub fn action(b: impl Behavior + 'static) -> Node {
+    Node::Action(Box::new(b))
+}
+
+pub fn cond(name: &'static str, p: impl Fn(&Context) -> bool + Send + 'static) -> Node {
+    Node::Condition(Condition::new(name, p))
 }
 
 pub fn seq(children: Vec<Node>) -> Node {
@@ -84,5 +92,5 @@ pub fn sel(children: Vec<Node>) -> Node {
 }
 
 pub fn par(children: Vec<Node>) -> Node {
-    Node::Leaf(Box::new(Parallel::new(children)))
+    Node::Action(Box::new(Parallel::new(children)))
 }
