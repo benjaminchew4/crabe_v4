@@ -92,5 +92,5 @@ pub fn sel(children: Vec<Node>) -> Node {
 }
 
 pub fn par(children: Vec<Node>) -> Node {
-    Node::Action(Box::new(Parallel::new(children)))
+    Node::Parallel(Parallel::new(children))
 }

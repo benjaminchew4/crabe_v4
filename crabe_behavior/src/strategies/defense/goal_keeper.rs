@@ -1,18 +1,20 @@
 use crate::behaviors::actions::charge::ChargeAction;
 use crate::behaviors::actions::kick::KickAction;
 use crate::behaviors::actions::move_to::MoveTo;
-use crate::behaviors::{Node, action, cond, par, sel, seq};
+use crate::behaviors::{action, cond, par, sel, seq, Node};
 use crate::strategies::Strategy;
-use crate::strategies::defense::goal_keeper::clamp_target::ClampTarget;
-use crate::strategies::defense::goal_keeper::compute_target::ComputeTarget;
-use crabe_framework::data::geometry::Penalty;
+use crate::strategies::defense::goal_keeper::clamp_target::ClampGoalKeepingTarget;
+use crate::strategies::defense::goal_keeper::compute_target::ComputeGoalKeepingTarget;
 use crabe_framework::data::output::Kick;
 use crabe_framework::data::world::{Ball, EnemyInfo, Robot, World};
 use crabe_math::vectors::vector_from_angle;
-use crabe_math::{shape::Line, vectors};
+use crabe_math::shape::Line;
 use nalgebra::Point2;
+use crate::behaviors::actions::rotate_to::RotateTo;
+use crate::behaviors::actions::target::ball::ComputeBallTarget;
+use crate::strategies::utils::move_and_rotate_to_target;
+
 mod clamp_target;
-mod compute_ball_target;
 mod compute_target;
 
 const SLOW_BALL_VELOCITY: f64 = 1.0;
@@ -22,11 +24,10 @@ struct GoalKeeper {}
 impl Strategy for GoalKeeper {
     fn build_tree(&mut self) -> Node {
         let charge_and_move_to_ball = par(vec![
-            action(MoveTo::new()), // moves robot to ball
+            move_and_rotate_to_target(),
             action(ChargeAction),  // charges kicker simultaneously
         ]);
 
-        // Clear ball sequence
         let clear_ball = seq(vec![
             cond("BallInPenalty", |ctx| {
                 ctx.world.ball.as_ref().map_or(false, |b| {
@@ -39,18 +40,17 @@ impl Strategy for GoalKeeper {
                     .as_ref()
                     .map_or(false, |b| b.velocity.norm() < SLOW_BALL_VELOCITY)
             }),
+            action(ComputeBallTarget),
             charge_and_move_to_ball,
             action(KickAction::new(Kick::ChipKick { power: 4.0 })),
         ]);
 
-        // Normal goalkeeping
         let normal_goalkeeping = seq(vec![
-            action(ComputeTarget),
-            action(ClampTarget),
-            action(MoveTo::new()),
+            action(ComputeGoalKeepingTarget),
+            action(ClampGoalKeepingTarget),
+            move_and_rotate_to_target(),
         ]);
 
-        // Top-level selector
         sel(vec![clear_ball, normal_goalkeeping])
     }
 }

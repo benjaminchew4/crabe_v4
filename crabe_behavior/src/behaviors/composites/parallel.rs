@@ -7,16 +7,16 @@ pub struct Parallel {
 
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub enum FinishPolicy {
-    FirstSuccess,
-    FirstFailure,
-    AllSuccess
+    AnySuccess,
+    AnyFailure,
+    AllFinished
 }
 
 impl Parallel {
     pub fn new(children: Vec<Node>) -> Self {
         Self {
             children,
-            policy: FinishPolicy::AllSuccess
+            policy: FinishPolicy::AllFinished
         }
     }
 
@@ -38,12 +38,12 @@ impl Behavior for Parallel {
             match child.tick(ctx) {
                 State::Running => is_running = true,
                 State::Success => {
-                    if self.policy == FinishPolicy::FirstSuccess {
+                    if self.policy == FinishPolicy::AnySuccess {
                         return State::Success;
                     }
                 },
                 State::Failure => {
-                    if self.policy == FinishPolicy::FirstFailure {
+                    if self.policy == FinishPolicy::AnyFailure {
                         return State::Failure
                     }
 

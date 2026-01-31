@@ -1,7 +1,7 @@
-use nalgebra::{Point2, Vector3};
+use nalgebra::{Point2, Vector2, Vector3};
 use crabe_math::angles::angle_difference;
 use crabe_math::geometry::frame_inv;
-use crate::behaviors::{Behavior, Context, State};
+use crate::behaviors::{cond, seq, Behavior, Context, Node, State};
 use crate::utils::pose_to_frame;
 
 pub struct MoveTo {
@@ -33,15 +33,11 @@ impl MoveTo {
 const GOTO_SPEED: f64 = 1.5;
 /// The overshooting factor to make the robot get faster to the real target.
 const GOTO_SPEED_FAST: f64 = 3.;
-/// The default factor speed for the robot to rotate towards the target orientation.
-const GOTO_ROTATION: f64 = 1.5;
-/// The overshooting factor to make the robot rotate faster to the real target.
-const GOTO_ROTATION_FAST: f64 = 3.;
 
 impl MoveTo {
 
-    fn compute(&mut self, ctx: &Context) -> (State, Vector3<f64>) {
-        let mut order = Vector3::new(0., 0., 0.);
+    fn compute(&mut self, ctx: &Context) -> (State, Vector2<f64>) {
+        let mut order = Vector2::new(0., 0.);
 
         let robot = match ctx.robot() {
             Some(robot) => robot,
@@ -59,10 +55,6 @@ impl MoveTo {
         order.x = target_in_robot[0];
         order.y = target_in_robot[1];
 
-        // calculate orientation command
-        let orientation = ctx.target.orientation;
-        order.z = angle_difference(orientation.into(), robot.orientation()).into();
-
         // if the robot is close to the target orientation, it will stop this moveto
         let arrived = order.norm() < self.error_tolerance.into();
         if arrived {
@@ -70,13 +62,12 @@ impl MoveTo {
         }
 
         // mutliply by the speed factors
-        let (speed, rotation) = match self.speed {
-            MoveSpeed::Fast => (GOTO_SPEED_FAST, GOTO_ROTATION_FAST),
-            MoveSpeed::Normal => (GOTO_SPEED, GOTO_ROTATION)
+        let speed = match self.speed {
+            MoveSpeed::Fast => GOTO_SPEED_FAST,
+            MoveSpeed::Normal => GOTO_SPEED
         };
         order.x = (speed * order.x).into();
         order.y = speed * order.y;
-        order.z = rotation * order.z;
 
         (State::Running, order)
     }
@@ -87,7 +78,6 @@ impl Behavior for MoveTo {
         let (state, order) = self.compute(ctx);
         ctx.command.left_velocity = Some(order.x as f32);
         ctx.command.forward_velocity = Some(order.y as f32);
-        ctx.command.angular_velocity = Some(order.z as f32);
         state
     }
 }

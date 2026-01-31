@@ -6,9 +6,9 @@ use crate::utils::closest_bot_to_point;
 use crate::require;
 use crate::behaviors::{Behavior, Context, State};
 
-pub struct ComputeTarget;
+pub struct ComputeGoalKeepingTarget;
 
-impl Behavior for ComputeTarget {
+impl Behavior for ComputeGoalKeepingTarget {
     fn tick(&mut self, ctx: &mut Context) -> State {
         let robot = require!(ctx.robot());
         let world = &ctx.world;

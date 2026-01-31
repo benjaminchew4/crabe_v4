@@ -2,9 +2,9 @@ use crabe_math::vectors;
 use crate::behaviors::{Behavior, Context, State};
 
 use crate::{require};
-pub struct ComputeClearBallTarget;
+pub struct ComputeBallTarget;
 
-impl Behavior for ComputeClearBallTarget {
+impl Behavior for ComputeBallTarget {
     fn tick(&mut self, ctx: &mut Context) -> State {
         let ball = require!(&ctx.world.ball);
         let ball_pos = ball.position_2d();
