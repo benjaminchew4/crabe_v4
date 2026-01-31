@@ -1,0 +1,12 @@
+
+pub mod defense;
+
+pub trait Strategy: Send {
+    fn build_tree(&mut self) -> Node;
+}
+
+use std::time::Instant;
+use crabe_framework::data::output::CommandPatch;
+use crabe_framework::data::world::{AllyInfo, Robot, World};
+use crate::behaviors::Node;
+

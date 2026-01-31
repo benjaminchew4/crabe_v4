@@ -1,15 +1,22 @@
 use std::time::Duration;
 use crabe_framework::data::output::Kick;
-use crate::behaviors::Context;
-use crate::tree::{Node, State};
+use crate::behaviors::{Behavior, Context, State};
 
 const CHARGE_DURATION: Duration = Duration::from_millis(200); // TODO
-pub struct KickNear {
+pub struct KickAction {
     kick: Kick
 }
 
-impl Node<Context<'_>> for KickNear {
-    fn tick(&mut self, ctx: &mut Context<'_>) -> State {
+impl KickAction {
+    pub fn new(kick: Kick) -> KickAction {
+        KickAction {
+            kick
+        }
+    }
+}
+
+impl Behavior for KickAction {
+    fn tick(&mut self, ctx: &mut Context) -> State {
         ctx.command.kick = Some(self.kick);
         State::Success
     }

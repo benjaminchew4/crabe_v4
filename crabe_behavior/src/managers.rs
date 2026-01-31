@@ -1,4 +1,4 @@
-mod simple;
+pub mod simple;
 
 use crabe_framework::data::output::CommandMap;
 use crabe_framework::data::tool::ToolData;

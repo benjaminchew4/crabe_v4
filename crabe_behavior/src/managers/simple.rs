@@ -2,12 +2,12 @@ use std::collections::HashMap;
 use crabe_framework::data::output::{CommandMap, CommandPatch};
 use crabe_framework::data::tool::ToolData;
 use crabe_framework::data::world::World;
-use crate::behaviors::{Behavior, Context};
+use crate::behaviors::Context;
+use crate::strategies::Strategy;
 use crate::managers::Manager;
-use crate::tree::Node;
 
 pub struct SimpleManager {
-    strategies: HashMap<u8, Behavior>,
+    strategies: HashMap<u8, Box<dyn Strategy>>,
     //roles: HashMap<u8, Role>,
 }
 
@@ -22,15 +22,15 @@ impl Manager for SimpleManager {
                 command: CommandPatch::default(),
             };
 
-            strategy.tick(&mut ctx);
+            //strategy.tick(&mut ctx);
             commands.insert(*robot_id, ctx.command.into());
 
         }
         //     let role = self.roles.get_mut(&robot_id).cloned();
 
-        // 
+        //
         //     strategy.tick(&ctx);
-        // 
+        //
         //     if let Some(command) = ctx.command {
         //         commands.insert(*robot_id, command);
         //     }

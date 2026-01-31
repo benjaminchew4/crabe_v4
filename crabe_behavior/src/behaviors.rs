@@ -1,18 +1,24 @@
-use std::time::Instant;
-use crabe_framework::data::output::{Command, CommandPatch};
-use crabe_framework::data::world::{AllyInfo, Robot, World};
-use crate::tree::Node;
-pub mod strategies;
 pub mod actions;
-mod utils;
+pub mod composites;
 
-pub type Behavior = Box<dyn for<'a> Node<Context<'a>>>;
+use std::time::Instant;
+use crabe_framework::data::output::CommandPatch;
+use crabe_framework::data::world::{AllyInfo, Robot, World};
+use crate::behaviors::composites::flow::Flow;
+use crate::behaviors::composites::parallel::Parallel;
+
+#[derive(Copy, Clone, Eq, PartialEq)]
+pub enum State {
+    Running,
+    Failure,
+    Success
+}
 
 #[derive(Default)]
 pub struct Target {
-    x: f64,
-    y: f64,
-    orientation: f64
+    pub x: f64,
+    pub y: f64,
+    pub orientation: f64
 }
 
 pub struct Context<'a> {
@@ -30,4 +36,53 @@ impl Context<'_> {
     pub fn timestamp(&self) -> Instant {
         self.world.timestamp
     }
+}
+
+pub trait Behavior: Send {
+    fn name(&self) -> &'static str {
+        "Unnamed"
+    }
+    fn tick(&mut self, ctx: &mut Context) -> State;
+}
+
+pub enum Node {
+    Parallel(Parallel),
+    Flow(Flow),
+    Leaf(Box<dyn Behavior>),
+}
+
+impl Node {
+    pub fn children(&self) -> &[Node] {
+        match self {
+            Node::Parallel(p) => &p.children(),
+            Node::Flow(f) => &f.children(),
+            _ => &[], // empty slice of Node
+        }
+    }
+}
+
+impl Behavior for Node {
+    fn tick(&mut self, ctx: &mut Context) -> State {
+        match self {
+            Node::Parallel(parallel) => parallel.tick(ctx),
+            Node::Flow(sequencer) => sequencer.tick(ctx),
+            Node::Leaf(leaf) => leaf.tick(ctx),
+        }
+    }
+}
+
+pub fn leaf<B: Behavior + 'static>(b: B) -> Node {
+    Node::Leaf(Box::new(b))
+}
+
+pub fn seq(children: Vec<Node>) -> Node {
+    Node::Flow(Flow::sequencer(children))
+}
+
+pub fn sel(children: Vec<Node>) -> Node {
+    Node::Flow(Flow::selector(children))
+}
+
+pub fn par(children: Vec<Node>) -> Node {
+    Node::Leaf(Box::new(Parallel::new(children)))
 }

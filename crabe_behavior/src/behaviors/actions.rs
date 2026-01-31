@@ -1,2 +1,3 @@
 pub mod move_to;
-mod kick;
+pub mod kick;
+pub mod charge;
