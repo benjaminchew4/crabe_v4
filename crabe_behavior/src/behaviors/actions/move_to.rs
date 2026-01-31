@@ -1,4 +1,5 @@
 use nalgebra::{Point2, Vector2, Vector3};
+use crabe_framework::data::output::CommandPatch;
 use crabe_math::angles::angle_difference;
 use crabe_math::geometry::frame_inv;
 use crate::behaviors::{cond, seq, Behavior, Context, Node, State};
@@ -76,8 +77,11 @@ impl MoveTo {
 impl Behavior for MoveTo {
     fn tick(&mut self, ctx: &mut Context) -> State {
         let (state, order) = self.compute(ctx);
-        ctx.command.left_velocity = Some(order.x as f32);
-        ctx.command.forward_velocity = Some(order.y as f32);
+        ctx.commit(
+            CommandPatch::new()
+                .left_velocity(order.x as f32)
+                .forward_velocity(order.y as f32)
+        );
         state
     }
 }

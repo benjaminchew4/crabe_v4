@@ -1,10 +1,13 @@
 pub mod actions;
 pub mod composites;
-mod conditions;
+pub mod conditions;
+pub mod executor;
 
+use std::borrow::Cow;
 use std::time::Instant;
 use nalgebra::Point2;
-use crabe_framework::data::output::CommandPatch;
+use crabe_framework::data::annotation::Annotation;
+use crabe_framework::data::output::{Command, CommandPatch};
 use crabe_framework::data::world::{AllyInfo, Robot, World};
 use crate::behaviors::composites::flow::Flow;
 use crate::behaviors::composites::parallel::Parallel;
@@ -17,28 +20,83 @@ pub enum State {
     Success
 }
 
+pub struct Environment<'a> {
+    pub robot_id: u8,
+    pub world: &'a World,
+}
+
+pub struct BehaviorFrame {
+    pub command: Command,
+    pub state: State,
+    pub annotations: Vec<Annotation>,
+}
+
 #[derive(Default)]
 pub struct Target {
     pub position: Point2<f64>,
     pub orientation: f64
 }
 
-pub struct Context<'a> {
-    pub robot_id: &'a u8,
-    pub world: &'a World,
-    pub command: CommandPatch,
-    pub target: Target
+
+pub struct GlobalContext<'a> {
+    environment: &'a Environment<'a>,
+    patches: Vec<CommandPatch>,
+    annotations: Vec<Annotation>,
 }
 
+pub struct Context<'a> {
+    global: &'a mut GlobalContext<'a>,
+    local: Cow<'a, LocalContext>,
+}
+
+
 impl Context<'_> {
+    pub fn new_child(&self) -> Context {
+        Context {
+            global: self.global,
+            local: Cow::Borrowed(&self.local)
+        }
+    }
+
+    pub fn world(&self) -> &World {
+        self.global.environment.world
+    }
     pub fn robot(&self) -> Option<&Robot<AllyInfo>> {
-        self.world.allies_bot.get(&self.robot_id)
+        self.global.environment.world.allies_bot.get(&self.global.environment.robot_id)
     }
 
     pub fn timestamp(&self) -> Instant {
-        self.world.timestamp
+        self.global.environment.world.timestamp
+    }
+
+    pub fn commit(&mut self, patch: CommandPatch) {
+        self.global.patches.push(patch);
+    }
+
+    pub fn target(&self) -> &Target {
+        &self.local.target
+    }
+
+    pub fn target_mut(&mut self) -> &mut Target {
+        &mut self.local.target
+    }
+
+    pub fn annotate(&mut self, annotation: Annotation) {
+        self.global.annotations.push(annotation);
     }
 }
+
+
+#[derive(Default)]
+pub struct LocalContext {
+    target: Target,
+}
+
+pub struct Output {
+    pub command: Command,
+    pub annotations: Vec<Annotation>,
+}
+
 
 pub trait Behavior: Send {
     fn name(&self) -> &'static str {
@@ -85,6 +143,10 @@ pub fn cond(name: &'static str, p: impl Fn(&Context) -> bool + Send + 'static) -
 
 pub fn seq(children: Vec<Node>) -> Node {
     Node::Flow(Flow::sequencer(children))
+}
+
+pub fn pipe(children: Vec<Node>) -> Node {
+    Node::Flow(Flow::pipeline(children))
 }
 
 pub fn sel(children: Vec<Node>) -> Node {

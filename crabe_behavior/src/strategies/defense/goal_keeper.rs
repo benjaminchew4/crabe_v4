@@ -1,7 +1,7 @@
 use crate::behaviors::actions::charge::ChargeAction;
 use crate::behaviors::actions::kick::KickAction;
 use crate::behaviors::actions::move_to::MoveTo;
-use crate::behaviors::{action, cond, par, sel, seq, Node};
+use crate::behaviors::{action, cond, par, pipe, sel, seq, Node};
 use crate::strategies::Strategy;
 use crate::strategies::defense::goal_keeper::clamp_target::ClampGoalKeepingTarget;
 use crate::strategies::defense::goal_keeper::compute_target::ComputeGoalKeepingTarget;
@@ -28,14 +28,14 @@ impl Strategy for GoalKeeper {
             action(ChargeAction),  // charges kicker simultaneously
         ]);
 
-        let clear_ball = seq(vec![
+        let clear_ball = pipe(vec![
             cond("BallInPenalty", |ctx| {
-                ctx.world.ball.as_ref().map_or(false, |b| {
-                    ctx.world.geometry.ally_penalty.is_inside(&b.position_2d())
+                ctx.world().ball.as_ref().map_or(false, |b| {
+                    ctx.world().geometry.ally_penalty.is_inside(&b.position_2d())
                 })
             }),
             cond("BallIsSlow", |ctx| {
-                ctx.world
+                ctx.world()
                     .ball
                     .as_ref()
                     .map_or(false, |b| b.velocity.norm() < SLOW_BALL_VELOCITY)
@@ -45,7 +45,7 @@ impl Strategy for GoalKeeper {
             action(KickAction::new(Kick::ChipKick { power: 4.0 })),
         ]);
 
-        let normal_goalkeeping = seq(vec![
+        let normal_goalkeeping = pipe(vec![
             action(ComputeGoalKeepingTarget),
             action(ClampGoalKeepingTarget),
             move_and_rotate_to_target(),

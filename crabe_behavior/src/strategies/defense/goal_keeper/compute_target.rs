@@ -11,7 +11,7 @@ pub struct ComputeGoalKeepingTarget;
 impl Behavior for ComputeGoalKeepingTarget {
     fn tick(&mut self, ctx: &mut Context) -> State {
         let robot = require!(ctx.robot());
-        let world = &ctx.world;
+        let world = &ctx.world();
         let goal_center = world.geometry.ally_goal.line.center();
 
         // default target is goal center, orientation towards ball
@@ -38,8 +38,9 @@ impl Behavior for ComputeGoalKeepingTarget {
             }
         }
 
-        ctx.target.orientation = vectors::angle_to_point(robot.position(), orientation_target);
-        ctx.target.position = target;
+        let current_target = ctx.target_mut();
+        current_target.orientation = vectors::angle_to_point(robot.position(), orientation_target);
+        current_target.position = target;
 
         State::Success
     }

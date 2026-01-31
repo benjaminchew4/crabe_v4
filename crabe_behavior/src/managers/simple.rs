@@ -12,30 +12,32 @@ pub struct SimpleManager {
 }
 
 impl Manager for SimpleManager {
-    fn step(&mut self, world: &World, tool_data: &mut ToolData) -> CommandMap {
-        let mut commands = CommandMap::new();
-        for (robot_id, strategy) in &mut self.strategies {
-            let mut ctx = Context {
-                robot_id,
-                world,
-                target: Default::default(),
-                command: CommandPatch::default(),
-            };
-
-            //strategy.tick(&mut ctx);
-            commands.insert(*robot_id, ctx.command.into());
-
-        }
-        //     let role = self.roles.get_mut(&robot_id).cloned();
-
-        //
-        //     strategy.tick(&ctx);
-        //
-        //     if let Some(command) = ctx.command {
-        //         commands.insert(*robot_id, command);
-        //     }
-        // }
-
-        commands
-    }
+    // fn step(&mut self, world: &World, tool_data: &mut ToolData) -> CommandMap {
+    //     let mut commands = CommandMap::new();
+    //     
+    //     for (robot_id, strategy) in &mut self.strategies {
+    //         let command =
+    //         let mut ctx = Context {
+    //             robot_id,
+    //             world,
+    //             target: Default::default(),
+    //             command: CommandPatch::default(),
+    //         };
+    // 
+    //         //strategy.tick(&mut ctx);
+    //         commands.insert(*robot_id, ctx.command.into());
+    // 
+    //     }
+    //     //     let role = self.roles.get_mut(&robot_id).cloned();
+    // 
+    //     //
+    //     //     strategy.tick(&ctx);
+    //     //
+    //     //     if let Some(command) = ctx.command {
+    //     //         commands.insert(*robot_id, command);
+    //     //     }
+    //     // }
+    // 
+    //     commands
+    // }
 }
