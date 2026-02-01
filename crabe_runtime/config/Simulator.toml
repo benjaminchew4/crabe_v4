@@ -1,13 +1,10 @@
-[sim.endpoints]
-mode = "sim"
-
 [sim.endpoints.vision]
 port = 10020
 
-[default.endpoints.simulator_blue]
+[sim.endpoints.simulator_blue]
 ip = "127.0.0.1"
 port = 10301
 
-[default.endpoints.simulator_yellow]
+[sim.endpoints.simulator_yellow]
 ip = "127.0.0.1"
 port = 10302

@@ -24,10 +24,7 @@ struct CrabeSystem {
     input_collector: InputCollector,
 }
 fn main() {
-    let mode: RuntimeMode = Figment::new()
-        .merge(Env::prefixed("CRABE_"))
-        .extract_inner("mode")
-        .unwrap_or(RuntimeMode::Simulator);
+    let mode= env::var("PROFILE").unwrap_or("sim".to_string());
 
 
     let fig = Figment::new()
