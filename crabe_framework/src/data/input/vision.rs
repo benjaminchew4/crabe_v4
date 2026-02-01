@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use nalgebra::{Point2, Point3};
 use crabe_math::shape::{Arc, Line};
 
@@ -7,7 +7,7 @@ use crabe_math::shape::{Arc, Line};
 pub struct VisionFrameInfo {
     pub camera_id: u32,
     pub frame_number: u32,
-    pub t_capture: DateTime<Utc>,
+    pub t_capture: Timestamp,
 }
 
 #[derive(Debug)]

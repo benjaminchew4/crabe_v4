@@ -1,4 +1,5 @@
-use chrono::Duration;
+use std::time::Duration;
+use jiff::Timestamp;
 use crate::data::world::TeamColor;
 use crabe_protocol::protobuf::game_controller_packet;
 use crabe_protocol::protobuf::game_controller_packet::game_event::Type;
@@ -278,7 +279,7 @@ impl Serialize for KeeperHeldBall {
         let mut ser = serializer.serialize_struct("TeamColor", 3)?; //TODO: isn't the struct's name wrong ?
         ser.serialize_field("by_team", &self.by_team)?;
         ser.serialize_field("location", &self.location)?;
-        ser.serialize_field("duration", &self.duration.unwrap_or(Duration::seconds(0)).num_seconds())?;
+        ser.serialize_field("duration", &self.duration.unwrap_or(Duration::from_secs(0)))?;
         ser.end()
     }
 }
@@ -330,7 +331,7 @@ impl Serialize for BotHeldBallDeliberately {
         ser.serialize_field("by_team", &self.by_team)?;
         ser.serialize_field("by_bot", &self.by_bot)?;
         ser.serialize_field("location", &self.location)?;
-        ser.serialize_field("duration", &self.duration.unwrap_or(Duration::seconds(0)).num_seconds())?;
+        ser.serialize_field("duration", &self.duration.unwrap_or(Duration::new(0, 0)))?;
         ser.end()
     }
 }
@@ -516,14 +517,14 @@ pub struct NoProgressInGame {
     /// The location of the ball.
     pub location: Option<Point2<f64>>,
     /// The time that was waited (in second).
-    pub time: Option<Duration>,
+    pub time: Option<Timestamp>,
 }
 
 impl Serialize for NoProgressInGame {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error> where S: Serializer {
         let mut ser = serializer.serialize_struct("NoProgressInGame", 2)?;
         ser.serialize_field("location", &self.location)?;
-        ser.serialize_field("time", &self.time.unwrap_or(Duration::seconds(0)).num_seconds())?;
+        ser.serialize_field("time", &self.time.unwrap_or(Timestamp::constant(0,0)))?;
         ser.end()
     }
 }

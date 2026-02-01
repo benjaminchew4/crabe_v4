@@ -1,4 +1,4 @@
-use chrono::Duration;
+use std::time::Duration;
 use serde::{Serialize, Serializer};
 use serde::ser::SerializeStruct;
 use crate::data::referee::Stage;
@@ -20,7 +20,7 @@ impl Serialize for StageInfo {
         ser.serialize_field("stage", &self.stage)?;
         let seconds = match &self.time_left {
             None => { 0 }
-            Some(time) => { time.num_seconds() }
+            Some(time) => { time.as_secs() }
         };
         ser.serialize_field("time_left_secs", &seconds)?;
         ser.end()

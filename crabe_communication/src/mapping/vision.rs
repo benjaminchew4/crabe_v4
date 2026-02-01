@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use log::warn;
 use nalgebra::{Point2, Point3};
 use crabe_framework::constant::MAX_ID_ROBOTS;
@@ -38,7 +38,7 @@ pub fn map_frame(mut raw: SslDetectionFrame) -> VisionFrame {
     let info = VisionFrameInfo {
         camera_id: raw.camera_id,
         frame_number: raw.frame_number,
-        t_capture: create_date_time(Utc::now().timestamp_millis()),
+        t_capture: create_date_time(raw.t_capture as i64),
     };
 
     VisionFrame {

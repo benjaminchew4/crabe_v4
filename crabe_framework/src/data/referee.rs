@@ -1,6 +1,8 @@
 // Original author: Benjamin CHEW
 
-use chrono::{DateTime, Duration, Utc};
+use std::time::Duration;
+use jiff::civil::Time;
+use jiff::Timestamp;
 use crate::data::world::TeamColor;
 use event::GameEvent;
 use nalgebra::Point2;
@@ -35,7 +37,7 @@ pub struct Referee {
     /// Meta information about the current match that helps to process the logs after a competition.
     pub match_type: Option<MatchType>,
     /// The UNIX timestamp when the packet was sent, in microseconds.
-    pub packet_timestamp: DateTime<Utc>,
+    pub packet_timestamp: Timestamp,
     /// Represent the "coarse" stages of the match.
     pub stage: Stage,
     /// The number of microseconds left in the stage.
@@ -50,7 +52,7 @@ pub struct Referee {
     /// The number of commands issued since startup (mod 2^32).
     pub command_counter: u32,
     /// The UNIX timestamp when the command was issued, in microseconds.
-    pub command_timestamp: DateTime<Utc>,
+    pub command_timestamp: Timestamp,
     /// Information about the ally team.
     pub ally: TeamInfo,
     /// Information about the enemy team.

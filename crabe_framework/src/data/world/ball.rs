@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use nalgebra::{distance, Point2, Point3, Vector3};
 use serde::Serialize;
 
@@ -11,7 +11,7 @@ pub struct Ball {
     /// The position of the ball in 3D space in meters, with respect to the center of the field.
     pub position: Point3<f64>,
     /// The timestamp of when the data was captured.
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// The velocity of the ball in 3D space in meters per second.
     pub velocity: Vector3<f64>,
     /// The acceleration of the ball in 3D space in meters per second squared.
@@ -93,7 +93,7 @@ pub struct BallTouchInfo {
     /// The team color of the robot that touched the ball.
     pub team_color: TeamColor,
     /// The timestamp of the touch.
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// The position of the ball at the time of the touch.
     pub position: Point3<f64>,
 }

@@ -81,6 +81,42 @@ pub struct CommandPatch {
     pub dribbler: Option<f32>,
 }
 
+impl CommandPatch {
+    pub fn new() -> Self {
+        Default::default()
+    }
+    
+    pub fn forward_velocity(mut self, forward_velocity: f32) -> CommandPatch {
+        self.forward_velocity = Some(forward_velocity);
+        self
+    }
+
+    pub fn left_velocity(mut self, left_velocity: f32) -> CommandPatch {
+        self.left_velocity = Some(left_velocity);
+        self
+    }
+
+    pub fn angular_velocity(mut self, angular_velocity: f32) -> CommandPatch {
+        self.angular_velocity = Some(angular_velocity);
+        self
+    }
+
+    pub fn charge(mut self, charge: bool) -> CommandPatch {
+        self.charge = Some(charge);
+        self
+    }
+
+    pub fn kick(mut self, kick: Kick) -> CommandPatch {
+        self.kick = Some(kick);
+        self
+    }
+
+    pub fn dribbler(mut self, dribbler: f32) -> CommandPatch {
+        self.dribbler = Some(dribbler);
+        self
+    }
+}
+
 pub struct OutputBatch {
     pub commands: CommandMap,
     pub world_snapshot: WorldSnapshot

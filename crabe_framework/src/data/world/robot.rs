@@ -1,8 +1,8 @@
-use chrono::{DateTime, Utc};
 use crabe_math::vectors::angle_to_point;
 use nalgebra::{Point2, Vector2};
 use serde::Serialize;
 use std::collections::HashMap;
+use jiff::Timestamp;
 
 /// The `AllyInfo` struct represents the information related to allies in the game.
 #[derive(Serialize, Clone, Default, Debug)]
@@ -69,7 +69,7 @@ pub struct Robot<T> {
     // The kinematics of the robot.
     pub kinematics: RobotKinematics,
     /// The timestamp indicating when this information was last updated.
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
 }
 
 impl<T> Robot<T> {
