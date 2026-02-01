@@ -31,42 +31,52 @@ pub struct BehaviorFrame {
     pub annotations: Vec<Annotation>,
 }
 
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct Target {
     pub position: Point2<f64>,
     pub orientation: f64
 }
 
+impl Target {
+    pub fn new(position: Point2<f64>, orientation: f64) -> Target {
+        Target {
+            position,
+            orientation,
+        }
+    }
+}
 
-pub struct GlobalContext<'a> {
-    environment: &'a Environment<'a>,
+
+pub struct GlobalContext {
     patches: Vec<CommandPatch>,
     annotations: Vec<Annotation>,
 }
 
 pub struct Context<'a> {
-    global: &'a mut GlobalContext<'a>,
+    global: &'a mut GlobalContext,
     local: Cow<'a, LocalContext>,
+    environment: &'a Environment<'a>,
 }
 
 
-impl Context<'_> {
-    pub fn new_child(&self) -> Context {
+impl<'a> Context<'a> {
+    fn new_child(&'_ mut self) -> Context<'_> {
         Context {
-            global: self.global,
-            local: Cow::Borrowed(&self.local)
+            global: &mut self.global,
+            local: Cow::Borrowed(&self.local),
+            environment: self.environment,
         }
     }
 
     pub fn world(&self) -> &World {
-        self.global.environment.world
+        self.environment.world
     }
     pub fn robot(&self) -> Option<&Robot<AllyInfo>> {
-        self.global.environment.world.allies_bot.get(&self.global.environment.robot_id)
+        self.environment.world.allies_bot.get(&self.environment.robot_id)
     }
 
     pub fn timestamp(&self) -> Instant {
-        self.global.environment.world.timestamp
+        self.environment.world.timestamp
     }
 
     pub fn commit(&mut self, patch: CommandPatch) {
@@ -78,7 +88,7 @@ impl Context<'_> {
     }
 
     pub fn target_mut(&mut self) -> &mut Target {
-        &mut self.local.target
+        &mut self.local.to_mut().target
     }
 
     pub fn annotate(&mut self, annotation: Annotation) {
@@ -87,7 +97,7 @@ impl Context<'_> {
 }
 
 
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct LocalContext {
     target: Target,
 }
@@ -117,7 +127,7 @@ impl Node {
         match self {
             Node::Parallel(p) => &p.children(),
             Node::Flow(f) => &f.children(),
-            _ => &[], // empty slice of Node
+            _ => &[],
         }
     }
 }

@@ -1,10 +1,10 @@
-use crabe_framework::data::output::Kick;
+use crabe_framework::data::output::{CommandPatch, Kick};
 use crate::behaviors::{Behavior, Context, State};
 
 pub struct ChargeAction;
 impl Behavior for ChargeAction {
     fn tick(&mut self, ctx: &mut Context) -> State {
-        ctx.command.charge = Some(true);
+        ctx.commit(CommandPatch::new().charge(true));
         State::Success
     }
 }

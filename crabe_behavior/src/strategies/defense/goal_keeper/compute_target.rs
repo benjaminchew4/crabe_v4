@@ -38,8 +38,9 @@ impl Behavior for ComputeGoalKeepingTarget {
             }
         }
 
+        let robot_pos = robot.position();
         let current_target = ctx.target_mut();
-        current_target.orientation = vectors::angle_to_point(robot.position(), orientation_target);
+        current_target.orientation = vectors::angle_to_point(robot_pos, orientation_target);
         current_target.position = target;
 
         State::Success

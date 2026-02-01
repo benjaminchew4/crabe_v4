@@ -1,5 +1,5 @@
 use std::time::Duration;
-use crabe_framework::data::output::Kick;
+use crabe_framework::data::output::{CommandPatch, Kick};
 use crate::behaviors::{Behavior, Context, State};
 
 const CHARGE_DURATION: Duration = Duration::from_millis(200); // TODO
@@ -17,7 +17,7 @@ impl KickAction {
 
 impl Behavior for KickAction {
     fn tick(&mut self, ctx: &mut Context) -> State {
-        ctx.command.kick = Some(self.kick);
+        ctx.commit(CommandPatch::new().kick(self.kick));
         State::Success
     }
 }

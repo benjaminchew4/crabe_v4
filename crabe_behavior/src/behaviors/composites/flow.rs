@@ -61,13 +61,13 @@ impl Flow {
 impl Behavior for Flow {
     fn tick(&mut self, ctx: &mut Context) -> State {
         while self.index < self.children.len() {
-            let mut child_ctx = Context {
-                global: ctx.global,
-                local: Cow::Borrowed(&ctx.local)
-            };
+            let mut child_ctx = ctx.new_child();
             let child_state = self.children[self.index].tick(&mut child_ctx);
+
             if self.mode == Mode::Sequencer(Pipeline::Enabled) {
-                ctx.local = child_ctx.local;
+                if let Cow::Owned(local) = child_ctx.local {
+                    ctx.local = Cow::Owned(local); // Only copy if modified
+                }
             }
 
             match child_state {
