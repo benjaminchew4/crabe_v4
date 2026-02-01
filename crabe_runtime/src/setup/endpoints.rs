@@ -12,10 +12,10 @@ pub fn setup(cfg: &EndpointConfig,
          output: &OutputReceivers,
          spawn: &mut TaskQueue) -> Result<(), io::Error> {
     if cfg.enable_gc {
-        let gc = unimplemented!();
+        let gc = todo!();
     }
 
-    spawn.add_task(vision::build_endpoint(cfg.active_vision(), &input)?);
+    spawn.add_task(vision::build_endpoint(&cfg.vision, &input)?);
 
 
     Ok(())

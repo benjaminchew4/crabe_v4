@@ -12,6 +12,6 @@ impl RotateTo {
 
 impl Behavior for RotateTo {
     fn tick(&mut self, ctx: &mut Context) -> State {
-        unimplemented!();
+        todo!();
     }
 }

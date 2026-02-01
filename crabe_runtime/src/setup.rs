@@ -14,12 +14,12 @@ impl From<std::io::Error> for SetupError {
     }
 }
 
-fn setup_runtime(config: &Config) -> Result<Runtime, SetupError> {
+pub fn setup_runtime(config: &Config) -> Result<Runtime, SetupError> {
     let mut tasks = TaskQueue::new();
     let (input_collector, input_emitters) = crabe_input::make_system();
     let (output_dispatcher, output_receivers) = crabe_output::make_system();
     endpoints::setup(&config.endpoints, &input_emitters, &output_receivers, &mut tasks)?;
-    unimplemented!();
+    todo!();
     /*Ok(CrabeRuntime {
         tasks,
         input_collector,

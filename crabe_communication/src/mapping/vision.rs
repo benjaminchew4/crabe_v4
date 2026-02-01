@@ -56,5 +56,5 @@ pub fn map_frame(mut raw: SslDetectionFrame) -> VisionFrame {
 }
 
 pub fn map_geometry(raw: SslGeometryData) -> VisionGeometry {
-    unimplemented!();
+    todo!();
 }

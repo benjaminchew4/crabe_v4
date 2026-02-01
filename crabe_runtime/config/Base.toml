@@ -1,0 +1,10 @@
+[default]
+team_color = "yellow"
+change_side = false
+
+[default.endpoints.vision]
+ip = "224.5.23.2"
+
+[default.endpoints.gc]
+ip = "224.5.23.1"
+port = 10003

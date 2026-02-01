@@ -14,3 +14,4 @@ crabe_fusion = { path = "../crabe_fusion" }
 crabe_filter = { path = "../crabe_filter"}
 crabe_behavior = { path = "../crabe_behavior" }
 crabe_output = { path = "../crabe_output" }
+figment = {  version = "0.10.19", features = ["toml", "env", "yaml"] }

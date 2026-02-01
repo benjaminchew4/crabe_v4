@@ -16,7 +16,7 @@ pub enum EndpointError {
 
 impl Display for EndpointError {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        unimplemented!();
+        todo!();
     }
 }
 

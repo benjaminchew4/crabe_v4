@@ -17,7 +17,7 @@ pub enum MoveSpeed {
 
 impl MoveTo {
     pub fn new() -> Self {
-        unimplemented!();
+        todo!();
     }
 
     pub fn with_speed(mut self, speed: MoveSpeed) -> Self {

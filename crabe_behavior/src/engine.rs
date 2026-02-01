@@ -8,6 +8,6 @@ pub struct BehaviorEngine {
 
 impl BehaviorEngine {
     pub fn decide(&mut self, world: &World) -> CommandMap {
-        unimplemented!();
+        todo!();
     }
 }

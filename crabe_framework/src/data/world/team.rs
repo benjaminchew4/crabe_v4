@@ -1,13 +1,17 @@
 use serde::{Deserialize, Serialize};
+use strum::EnumString;
 use crate::data::referee::TeamInfo;
 
 /// The `TeamColor` enum represents the color of a team in the SSL game, either blue or yellow.
-#[derive(Debug, Copy, Clone, Serialize, Deserialize, Eq, PartialEq, Hash)]
+#[derive(Debug, Copy, Clone, Serialize, Deserialize, Eq, PartialEq, Hash, EnumString)]
 #[serde(rename_all = "camelCase")]
 pub enum TeamColor {
+    #[strum(serialize = "blue", serialize = "b")]
     Blue,
+    #[strum(serialize = "yellow", serialize = "y")]
     Yellow,
 }
+
 
 #[derive(Debug, Copy, Clone, Serialize, Deserialize, Eq, PartialEq, Hash)]
 #[serde(rename_all = "camelCase")]

@@ -7,3 +7,4 @@ edition = "2024"
 crabe_framework = { path = "../crabe_framework" }
 nalgebra = "0.34"
 crabe_math = { path = "../crabe_math" }
+strum = "0.27.2"

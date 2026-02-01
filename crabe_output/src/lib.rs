@@ -11,7 +11,7 @@ pub struct OutputDispatcher {
 
 impl OutputDispatcher {
     pub fn dispatch(&self, batch: OutputBatch) {
-        unimplemented!();
+        todo!();
     }
 }
 

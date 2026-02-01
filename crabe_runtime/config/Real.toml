@@ -1,0 +1,9 @@
+[real.endpoints]
+mode = "real"
+
+[real.endpoints.vision]
+port = 10006
+
+[default.endpoints.real]
+port = "/dev/ttyUSB0"
+baud = 115200

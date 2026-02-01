@@ -2,37 +2,40 @@ use std::net::Ipv4Addr;
 use std::str::FromStr;
 use clap::ValueEnum;
 use conf::{Conf, Deserialize, Serialize};
-#[derive(Conf)]
+use figment::Profile;
+
+#[derive(Conf, Serialize, Deserialize)]
+#[conf(serde)]
 pub struct EndpointConfig {
     #[conf(long)]
     pub enable_gc: bool,
-    #[conf(long)]
-    pub mode: RuntimeMode,
-    #[conf(flatten)]
-    pub sim_vision: UdpConfig,
-    #[conf(flatten)]
-    pub real_vision: UdpConfig,
-    #[conf(flatten)]
+    #[conf(flatten, prefix)]
+    pub vision: UdpConfig,
+    #[conf(flatten, prefix)]
     pub gc: UdpConfig,
-    #[conf(flatten)]
-    pub real: UdpConfig,
-    #[conf(flatten)]
-    pub simulator: UdpConfig,
-}
-
-impl EndpointConfig {
-    pub fn active_vision(&self) -> &UdpConfig {
-        match self.mode {
-            RuntimeMode::Real => &self.real_vision,
-            RuntimeMode::Simulator => &self.sim_vision,
-        }
-    }
+    #[conf(flatten, prefix)]
+    pub real: Option<UsbConfig>,
+    #[conf(flatten, prefix)]
+    pub simulator_blue: Option<UdpConfig>,
+    #[conf(flatten, prefix)]
+    pub simulator_yellow: Option<UdpConfig>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy)]
 pub enum RuntimeMode {
+    #[serde(alias="real")]
     Real,
+    #[serde(alias="sim")]
     Simulator,
+}
+
+impl Into<Profile> for RuntimeMode {
+    fn into(self) -> Profile {
+        match self {
+            RuntimeMode::Real => Profile::new("real"),
+            RuntimeMode::Simulator => Profile::new("sim"),
+        }
+    }
 }
 
 impl FromStr for RuntimeMode {
@@ -47,7 +50,8 @@ impl FromStr for RuntimeMode {
     }
 }
 
-#[derive(Conf)]
+#[derive(Conf, Serialize, Deserialize)]
+#[conf(serde)]
 pub struct UdpConfig {
     #[conf(long)]
     pub ip: Ipv4Addr,
@@ -55,7 +59,8 @@ pub struct UdpConfig {
     pub port: u16,
 }
 
-#[derive(Conf)]
+#[derive(Conf, Serialize, Deserialize)]
+#[conf(serde)]
 pub struct UsbConfig {
     #[conf(long)]
     pub port: String,
