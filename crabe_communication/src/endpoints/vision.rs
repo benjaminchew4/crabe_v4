@@ -4,7 +4,7 @@ use crabe_framework::runnable::{CancelToken, Runnable, ThreadError};
 use crabe_protocol::protobuf::vision_packet::{SslWrapperPacket};
 use crate::endpoints::{EndpointError, BUFFER_SIZE};
 use prost::Message;
-use tracing::warn;
+use tracing::{info, warn};
 use crabe_framework::data::input::vision::{VisionFrame, VisionGeometry};
 use crate::mapping::vision::{map_frame, map_geometry};
 use crate::transports::Transport;
@@ -29,6 +29,7 @@ impl<T: Transport> VisionReceiver<T> {
         let len = self.transport.recv(buf)?;
         let packet = SslWrapperPacket::decode(&buf[..len])
             .map_err(EndpointError::Decode)?;
+        info!("Received vision packet");
         if let Some(raw_frame) = packet.detection {
             let frame = map_frame(raw_frame);
             self.frame_tx.send(frame).map_err(|_| EndpointError::ChannelClosed)?;
@@ -38,6 +39,8 @@ impl<T: Transport> VisionReceiver<T> {
             let geometry = map_geometry(raw_geometry);
             self.geometry_tx.send(geometry).map_err(|_| EndpointError::ChannelClosed)?;
         }
+
+
 
         Ok(())
     }
