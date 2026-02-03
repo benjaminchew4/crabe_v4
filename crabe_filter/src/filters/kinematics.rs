@@ -2,6 +2,7 @@ use crabe_framework::data::fusion::{FusionSnapshot};
 use crabe_framework::data::world::World;
 use crate::Filter;
 
+#[derive(Debug)]
 pub struct KinematicsFilter;
 
 impl Filter for KinematicsFilter {

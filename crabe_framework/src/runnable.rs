@@ -1,7 +1,8 @@
+use std::fmt::Debug;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-pub trait Runnable: Send + 'static {
+pub trait Runnable: Send + Debug + 'static {
     fn run(&mut self, cancel: CancelToken) -> Result<(), ThreadError>;
 }
 
@@ -19,6 +20,7 @@ impl CancelToken {
     pub fn is_cancelled(&self) -> bool { self.cancelled.load(Ordering::SeqCst) }
 }
 
+#[derive(Debug)]
 pub enum ThreadError {
     IO(std::io::Error),
     ChannelClosed

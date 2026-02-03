@@ -1,6 +1,3 @@
-[real.endpoints]
-mode = "real"
-
 [real.endpoints.vision]
 port = 10006
 

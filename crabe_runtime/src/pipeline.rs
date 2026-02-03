@@ -1,3 +1,4 @@
+use tracing::info;
 use crabe_behavior::engine::BehaviorEngine;
 use crabe_filter::{Filter, FilterChain};
 use crabe_framework::data::output::OutputBatch;
@@ -6,6 +7,7 @@ use crabe_fusion::Fusion;
 use crabe_input::InputCollector;
 use crabe_output::OutputDispatcher;
 
+#[derive(Debug)]
 pub struct Pipeline {
     pub world: World,
     pub input_collector: InputCollector,

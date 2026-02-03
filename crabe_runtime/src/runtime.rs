@@ -4,6 +4,9 @@ use crabe_framework::runnable::{CancelToken, Runnable, ThreadError};
 use crate::pipeline::Pipeline;
 use crate::task::{RunningTasks, TaskQueue};
 
+pub const TICK_DURATION: Duration = Duration::from_millis(2000);
+
+#[derive(Debug)]
 pub struct Runtime {
     pub tasks: TaskQueue,
     pub pipeline: Pipeline,

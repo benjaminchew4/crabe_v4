@@ -1,6 +1,3 @@
-[sim.endpoints]
-mode = "sim"
-
 [sim.endpoints.vision]
 port = 10020
 

@@ -1,6 +1,9 @@
-mod estimators;
+pub mod estimators;
 
 use std::collections::HashMap;
+use std::fmt;
+use std::fmt::Debug;
+use tracing::info;
 use crabe_framework::data::fusion::{FusionSnapshot, KinematicsSnapshot};
 use crabe_framework::data::geometry::Geometry;
 use crabe_framework::data::input::InputSnapshot;
@@ -15,12 +18,13 @@ Box<dyn for<'a> Estimator<RobotKinematics, RobotObservation<'a>> + Send>;
 type BallEstimator =
 Box<dyn for<'a> Estimator<Option<Ball>, BallObservation<'a>> + Send>;
 
-struct BallFrameView<'a> {
+pub struct BallFrameView<'a> {
     frame_info: &'a VisionFrameInfo,
     data: &'a VisionBall
 }
 
-struct RobotFrameView<'a> {
+#[derive(Debug)]
+pub struct RobotFrameView<'a> {
     frame_info: &'a VisionFrameInfo,
     data: &'a VisionRobot
 }
@@ -63,6 +67,19 @@ pub struct Fusion {
     new_ally: Box<dyn Fn(u8) -> RobotEstimator + Send>,
     new_enemy: Box<dyn Fn(u8) -> RobotEstimator + Send>,
 }
+impl Debug for Fusion {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Fusion")
+            .field("team_color", &self.team_color)
+            .field("allies", &self.allies)
+            .field("enemies", &self.enemies)
+            .field("ball", &self.ball)
+            .field("new_ally", &"<dyn Fn(u8) -> RobotEstimator>")
+            .field("new_enemy", &"<dyn Fn(u8) -> RobotEstimator>")
+            .finish()
+    }
+}
+
 
 impl Fusion {
     pub fn new(
@@ -100,6 +117,7 @@ impl Fusion {
     }
 
     fn update_from_vision<'a>(&mut self, frames: &[VisionFrame]) {
+        //info!("frames: {}", frames.len());
         for role in TeamRole::all() {
             let team_color = self.team_color;
 

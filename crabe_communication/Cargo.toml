@@ -8,6 +8,6 @@ crabe_framework = { path = "../crabe_framework" }
 crabe_protocol = { path = "../crabe_protocol" }
 socket2 = "0.6.2"
 prost = "0.14.3"
-log = "0.4.29"
 nalgebra = { version = "0.34", features = ["serde-serialize"] }
 jiff = { version = "0.2", features = ["serde"] }
+tracing = { version = "0.1.44" }

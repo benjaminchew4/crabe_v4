@@ -69,8 +69,8 @@ pub struct WorldSnapshot {
 }
 
 pub struct WorldConfig {
-    team_color: TeamColor,
-    change_side: bool,
+    pub team_color: TeamColor,
+    pub change_side: bool,
 }
 
 impl World {

@@ -2,6 +2,7 @@ use std::thread;
 use std::thread::JoinHandle;
 use crabe_framework::runnable::{CancelToken, Runnable, ThreadError};
 
+#[derive(Debug)]
 pub struct TaskQueue {
     pending: Vec<Box<dyn Runnable>>,
 }

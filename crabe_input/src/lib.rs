@@ -3,11 +3,13 @@ use crabe_framework::data::geometry::Geometry;
 use crabe_framework::data::input::InputSnapshot;
 use crabe_framework::data::input::vision::{VisionFrame, VisionGeometry};
 
+#[derive(Debug)]
 pub struct InputCollector {
     frame_rx: Receiver<VisionFrame>,
     geometry_rx: Receiver<VisionGeometry>,
 }
 
+#[derive(Debug)]
 pub struct InputEmitters {
     pub frame_tx: Sender<VisionFrame>,
     pub geometry_tx: Sender<VisionGeometry>,

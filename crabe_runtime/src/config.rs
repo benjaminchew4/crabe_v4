@@ -1,18 +1,24 @@
 pub mod endpoints;
+pub mod fusion;
+pub mod common;
 
 use std::net::Ipv4Addr;
 use conf::{Conf, Serialize};
 use serde::Deserialize;
 use crabe_framework::data::world::TeamColor;
+use crate::config::common::CommonConfig;
 use crate::config::endpoints::EndpointConfig;
+use crate::config::fusion::FusionConfig;
 
 #[derive(Conf, Serialize, Deserialize)]
 #[conf(serde)]
 pub struct Config {
-    #[conf(flatten)]
-    pub endpoints: EndpointConfig,
-    #[conf(short, long)]
-    pub team_color: TeamColor,
     #[conf(long)]
     pub change_side: bool,
+    #[conf(flatten)]
+    pub endpoints: EndpointConfig,
+    #[conf(flatten)]
+    pub fusion: FusionConfig,
+    #[conf(flatten)]
+    pub common: CommonConfig
 }
