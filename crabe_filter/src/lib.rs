@@ -30,5 +30,6 @@ impl FilterChain {
 
     pub fn add_filter(&mut self, filter: impl Filter + 'static) {
         self.filters.push(Box::new(filter));
+        
     }
 }

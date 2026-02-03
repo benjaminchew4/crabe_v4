@@ -1,5 +1,6 @@
 use crabe_framework::data::fusion::{FusionSnapshot};
 use crabe_framework::data::world::World;
+use log::info;
 use crate::Filter;
 
 #[derive(Debug)]
@@ -9,6 +10,7 @@ impl Filter for KinematicsFilter {
     fn apply(&self, world: &mut World, fusion: &FusionSnapshot) {
         for (id, ally_bot) in &fusion.kinematics.allies {
             let robot = world.allies_bot.entry(*id).or_default();
+            info!("inserting ally robot");
             robot.kinematics = ally_bot.clone();
         }
 

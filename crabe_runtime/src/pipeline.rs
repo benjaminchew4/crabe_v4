@@ -21,7 +21,9 @@ impl Pipeline {
     pub fn tick(&mut self) {
         let input = self.input_collector.process();
         let fusion = self.fusion.tick(input);
+        info!("fusion: {:?}", fusion);
         self.filter_chain.apply(&mut self.world, &fusion);
+        info!("world: {:?}", self.world);
         let commands = self.behavior.decide(&self.world);
         let output = OutputBatch {
             world_snapshot: self.world.snapshot(),

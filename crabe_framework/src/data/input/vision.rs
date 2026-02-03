@@ -10,13 +10,13 @@ pub struct VisionFrameInfo {
     pub t_capture: Timestamp,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct VisionBall {
     pub position: Point3<f64>,
     pub confidence: f64,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct VisionRobot {
     pub id: u8,
     pub position: Point2<f64>,

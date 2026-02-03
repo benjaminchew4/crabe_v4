@@ -263,6 +263,7 @@ name = "crabe_filter"
 version = "0.1.0"
 dependencies = [
  "crabe_framework",
+ "log",
 ]
 
 [[package]]

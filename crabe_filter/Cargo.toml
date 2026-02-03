@@ -5,3 +5,4 @@ edition = "2024"
 
 [dependencies]
 crabe_framework = { path = "../crabe_framework" }
+log = "0.4.29"

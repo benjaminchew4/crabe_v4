@@ -5,12 +5,14 @@ use crate::estimators::Estimator;
 
 #[derive(Debug)]
 pub struct SimpleBallEstimator {
-
+    latest_vision: Option<VisionBall>
 }
 
 impl SimpleBallEstimator {
     pub fn new() -> Self {
-        Self {}
+        Self {
+            latest_vision: None
+        }
     }
 }
 

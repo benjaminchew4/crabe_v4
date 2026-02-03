@@ -12,6 +12,7 @@ use crate::task::TaskQueue;
 pub mod endpoints;
 mod fusion;
 mod behavior;
+mod filters;
 
 #[derive(Debug)]
 pub enum SetupError {
@@ -30,7 +31,7 @@ pub fn setup_runtime(config: &Config) -> Result<Runtime, SetupError> {
     let (output_dispatcher, output_receivers) = crabe_output::make_system();
     endpoints::setup(&config.endpoints, &input_emitters, &output_receivers, &mut tasks)?;
     let fusion = fusion::setup(&config.fusion, &config.common)?;
-    let filter_chain = FilterChain::new();
+    let filter_chain = filters::setup(&config.filters, &config.common)?;
     let behavior = behavior::setup(&config.common)?;
     Ok(Runtime {
         tasks,

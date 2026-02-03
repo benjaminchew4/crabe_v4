@@ -20,7 +20,7 @@ Box<dyn for<'a> Estimator<Option<Ball>, BallObservation<'a>> + Send>;
 
 pub struct BallFrameView<'a> {
     frame_info: &'a VisionFrameInfo,
-    data: &'a VisionBall
+    data: VisionBall
 }
 
 #[derive(Debug)]
@@ -36,7 +36,7 @@ fn iter_frame_balls<'a>(frames: impl IntoIterator<Item = &'a VisionFrame>) -> im
             frame.balls.iter().max_by(|b1, b2| b1.confidence.total_cmp(&b2.confidence))
                 .map(|ball| BallFrameView {
                     frame_info: &frame.info,
-                    data: ball,
+                    data: ball.clone(),
                 })
 
         })
