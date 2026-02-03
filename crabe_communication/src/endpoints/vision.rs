@@ -39,6 +39,8 @@ impl<T: Transport> VisionReceiver<T> {
             self.geometry_tx.send(geometry).map_err(|_| EndpointError::ChannelClosed)?;
         }
 
+
+
         Ok(())
     }
 }
