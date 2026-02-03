@@ -1,6 +1,6 @@
 use jiff::Timestamp;
-use log::warn;
 use nalgebra::{Point2, Point3};
+use tracing::warn;
 use crabe_framework::constant::MAX_ID_ROBOTS;
 use crabe_framework::data::input::vision::{VisionBall, VisionFrame, VisionFrameInfo, VisionGeometry, VisionRobot};
 use crabe_protocol::protobuf::vision_packet::{SslDetectionBall, SslDetectionFrame, SslDetectionRobot, SslGeometryData};
@@ -56,5 +56,5 @@ pub fn map_frame(mut raw: SslDetectionFrame) -> VisionFrame {
 }
 
 pub fn map_geometry(raw: SslGeometryData) -> VisionGeometry {
-    todo!();
+    VisionGeometry::default() // TODO
 }

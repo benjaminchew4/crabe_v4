@@ -5,18 +5,19 @@ use std::sync::mpsc::Receiver;
 use crabe_framework::data::output::{CommandMap, OutputBatch};
 use crabe_framework::data::world::World;
 
+#[derive(Debug)]
 pub struct OutputDispatcher {
-    command_tx: Sender<Command>
+    command_tx: Sender<CommandMap>
 }
 
 impl OutputDispatcher {
     pub fn dispatch(&self, batch: OutputBatch) {
-        todo!();
+        self.command_tx.send(batch.commands);
     }
 }
 
 pub struct OutputReceivers {
-    pub command_rx: Receiver<Command>,
+    pub command_rx: Receiver<CommandMap>,
 }
 
 

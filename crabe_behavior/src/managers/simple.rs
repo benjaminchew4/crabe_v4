@@ -6,9 +6,18 @@ use crate::behaviors::Context;
 use crate::strategies::Strategy;
 use crate::managers::Manager;
 
+#[derive(Debug)]
 pub struct SimpleManager {
     strategies: HashMap<u8, Box<dyn Strategy>>,
     //roles: HashMap<u8, Role>,
+}
+
+impl SimpleManager {
+    pub fn new() -> Self {
+        Self {
+            strategies: HashMap::new(),
+        }
+    }
 }
 
 impl Manager for SimpleManager {

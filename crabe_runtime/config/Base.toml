@@ -1,6 +1,8 @@
 [default]
-team_color = "yellow"
 change_side = false
+
+[default.common]
+team_color = "yellow"
 
 [default.endpoints.vision]
 ip = "224.5.23.2"

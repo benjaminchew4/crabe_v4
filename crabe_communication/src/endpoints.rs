@@ -7,17 +7,12 @@ use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4, UdpSocket};
 use socket2::{Domain, Protocol, Socket, Type};
 use crabe_framework::runnable::ThreadError;
 
+#[derive(Debug)]
 pub enum EndpointError {
     IO(io::Error),
     ChannelClosed,
     Timeout,
     Decode(prost::DecodeError),
-}
-
-impl Display for EndpointError {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        todo!();
-    }
 }
 
 impl From<io::Error> for EndpointError {

@@ -3,17 +3,27 @@ use crabe_framework::data::world::{Ball};
 use crate::BallFrameView;
 use crate::estimators::Estimator;
 
+#[derive(Debug)]
 pub struct SimpleBallEstimator {
-
+    latest_vision: Option<VisionBall>
 }
 
-impl<'a> Estimator<Ball, BallObservation<'a>> for SimpleBallEstimator {
+impl SimpleBallEstimator {
+    pub fn new() -> Self {
+        Self {
+            latest_vision: None
+        }
+    }
+}
+
+impl<'a> Estimator<Option<Ball>, BallObservation<'a>> for SimpleBallEstimator {
     fn update(&mut self, observation: BallObservation<'a>) {
-        todo!()
+
+        // TODO
     }
 
-    fn estimate(&self) -> Ball {
-        todo!()
+    fn estimate(&self) -> Option<Ball> {
+        None // TODO
     }
 }
 
