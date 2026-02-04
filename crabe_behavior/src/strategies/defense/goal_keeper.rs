@@ -12,6 +12,7 @@ use crabe_math::shape::Line;
 use nalgebra::Point2;
 use crate::behaviors::actions::rotate_to::RotateTo;
 use crate::behaviors::actions::target::ball::ComputeBallTarget;
+use crate::behaviors::blackboard::{slot, InputPort, OutputPort};
 use crate::strategies::utils::move_and_rotate_to_target;
 
 mod clamp_target;
@@ -24,8 +25,9 @@ struct GoalKeeper {}
 
 impl Strategy for GoalKeeper {
     fn build_tree(&mut self) -> Node {
+        let target = slot!(bb.target);
         let charge_and_move_to_ball = par(vec![
-            move_and_rotate_to_target(),
+            //move_and_rotate_to_target(),
             action(ChargeAction),  // charges kicker simultaneously
         ]);
 
@@ -47,9 +49,9 @@ impl Strategy for GoalKeeper {
         ]);
 
         let normal_goalkeeping = pipe(vec![
-            action(ComputeGoalKeepingTarget),
+            action(ComputeGoalKeepingTarget::new(OutputPort::new(target))),
             action(ClampGoalKeepingTarget),
-            move_and_rotate_to_target(),
+            //move_and_rotate_to_target(InputPort::new(target)),
         ]);
 
         sel(vec![clear_ball, normal_goalkeeping])

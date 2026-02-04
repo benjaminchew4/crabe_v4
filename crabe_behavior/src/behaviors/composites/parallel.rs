@@ -35,8 +35,7 @@ impl Behavior for Parallel {
         let mut has_failed = false;
         let mut is_running = false;
         for child in &mut self.children {
-            let mut child_ctx = ctx.new_child();
-            match child.tick(&mut child_ctx) {
+            match child.tick(ctx) {
                 State::Running => is_running = true,
                 State::Success => {
                     if self.policy == FinishPolicy::AnySuccess {
