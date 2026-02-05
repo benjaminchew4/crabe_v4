@@ -116,10 +116,6 @@ pub fn seq(children: Vec<Node>) -> Node {
     Node::Flow(Flow::sequencer(children))
 }
 
-pub fn pipe(children: Vec<Node>) -> Node {
-    Node::Flow(Flow::pipeline(children))
-}
-
 pub fn sel(children: Vec<Node>) -> Node {
     Node::Flow(Flow::selector(children))
 }

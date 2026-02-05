@@ -1,7 +1,7 @@
 use crate::behaviors::actions::charge::ChargeAction;
 use crate::behaviors::actions::kick::KickAction;
 use crate::behaviors::actions::move_to::MoveTo;
-use crate::behaviors::{action, cond, par, pipe, sel, seq, Node};
+use crate::behaviors::{action, cond, par, sel, seq, Node};
 use crate::strategies::Strategy;
 use crate::strategies::defense::goal_keeper::clamp_target::ClampGoalKeepingTarget;
 use crate::strategies::defense::goal_keeper::compute_target::ComputeGoalKeepingTarget;
@@ -26,10 +26,7 @@ impl Strategy for GoalKeeper {
     fn build_tree(&mut self, state: &StateSlots, intents: &RobotIntentWriters) -> Node {
         let charge_and_move_to_ball = par(vec![
             action(ChargeAction::new(intents.charge)),  // charges kicker simultaneously
-            action(MoveTo::new(
-                state.target.input(),
-                intents.movement)
-            )
+            action(MoveTo::new(state.target.input(), intents.movement))
         ]);
 
         let clear_ball = seq(vec![

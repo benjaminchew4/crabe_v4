@@ -9,20 +9,14 @@ pub struct Flow {
 
 #[derive(Eq, PartialEq, Clone, Copy)]
 pub enum Mode {
-    Sequencer(Pipeline),
+    Sequencer,
     Selector
-}
-
-#[derive(Clone, Copy, Eq, PartialEq)]
-pub enum Pipeline {
-    Enabled,
-    Disabled,
 }
 
 impl Mode {
     fn short_circuit_state(&self) -> State {
         match self {
-            Mode::Sequencer(_) => State::Failure,
+            Mode::Sequencer => State::Failure,
             Mode::Selector => State::Success,
         }
     }
@@ -42,15 +36,11 @@ impl Flow {
     }
     
     pub fn sequencer(children: Vec<Node>) -> Self {
-        Self::new(children, Mode::Sequencer(Pipeline::Disabled))
+        Self::new(children, Mode::Sequencer)
     }
 
     pub fn selector(children: Vec<Node>) -> Self {
         Self::new(children, Mode::Selector)
-    }
-
-    pub fn pipeline(children: Vec<Node>) -> Self {
-        Self::new(children, Mode::Sequencer(Pipeline::Enabled))
     }
 
     fn reset(&mut self) {
