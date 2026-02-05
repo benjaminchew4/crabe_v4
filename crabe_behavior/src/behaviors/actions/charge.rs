@@ -14,7 +14,7 @@ impl ChargeAction {
 
 impl Behavior for ChargeAction {
     fn tick(&mut self, ctx: &mut Context) -> State {
-        ctx.set(&self.charge_out, true);
+        ctx.commit(&self.charge_out, true);
         State::Success
     }
 }
