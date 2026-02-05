@@ -20,7 +20,7 @@ mod compute_target;
 const SLOW_BALL_VELOCITY: f64 = 1.0;
 
 #[derive(Debug)]
-struct GoalKeeper {}
+struct GoalKeeper;
 
 impl Strategy for GoalKeeper {
     fn build_tree(&mut self, state: &StateSlots, intents: &RobotIntentPorts) -> Node {

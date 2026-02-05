@@ -14,9 +14,26 @@ pub struct MoveTo {
     movement: IntentPort<RobotVelocity>
 }
 
+#[derive(Clone, Copy, Debug)]
 pub enum MoveSpeed {
     Fast,
     Normal
+}
+
+impl MoveSpeed {
+    pub fn angular(self) -> f64 {
+        match self {
+            MoveSpeed::Fast => 3.,
+            MoveSpeed::Normal => 1.5
+        }
+    }
+
+    pub fn linear(self) -> f64 {
+        match self {
+            MoveSpeed::Fast => 3.,
+            MoveSpeed::Normal => 1.5
+        }
+    }
 }
 
 impl MoveTo {
@@ -39,10 +56,6 @@ impl MoveTo {
         self
     }
 }
-
-const GOTO_SPEED: f64 = 1.5;
-/// The overshooting factor to make the robot get faster to the real target.
-const GOTO_SPEED_FAST: f64 = 3.;
 
 impl MoveTo {
 
@@ -70,13 +83,16 @@ impl MoveTo {
             return (State::Success, order);
         }
 
-        // mutliply by the speed factors
-        let speed = match self.speed {
-            MoveSpeed::Fast => GOTO_SPEED_FAST,
-            MoveSpeed::Normal => GOTO_SPEED
-        };
+        let orientation = target.orientation;
+        order.angular = angle_difference(orientation, robot.orientation());
+
+
+        // multiply by the speed factors
+        let speed = self.speed.linear();
         order.linear.x = (speed * order.linear.x).into();
         order.linear.y = speed * order.linear.y;
+        order.angular = self.speed.angular();
+
 
         (State::Running, order)
     }
