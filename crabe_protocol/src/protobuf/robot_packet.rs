@@ -13,9 +13,9 @@ impl Kicker {
     /// (if the ProtoBuf definition does not change) and safe for programmatic use.
     pub fn as_str_name(&self) -> &'static str {
         match self {
-            Kicker::NoKick => "NO_KICK",
-            Kicker::Flat => "FLAT",
-            Kicker::Chip => "CHIP",
+            Self::NoKick => "NO_KICK",
+            Self::Flat => "FLAT",
+            Self::Chip => "CHIP",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -28,8 +28,7 @@ impl Kicker {
         }
     }
 }
-#[allow(clippy::derive_partial_eq_without_eq)]
-#[derive(Clone, PartialEq, ::prost::Message)]
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct BaseCommand {
     /// The unique ID of the robot, as identified by SSL-Vision.
     #[prost(uint32, tag = "1")]
@@ -52,8 +51,7 @@ pub struct BaseCommand {
     #[prost(float, tag = "9")]
     pub dribbler: f32,
 }
-#[allow(clippy::derive_partial_eq_without_eq)]
-#[derive(Clone, PartialEq, ::prost::Message)]
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct BaseFeedback {
     /// Robot identifier
     #[prost(uint32, tag = "1")]
@@ -71,13 +69,11 @@ pub struct BaseFeedback {
     #[prost(bool, tag = "7")]
     pub ir: bool,
 }
-#[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PcToBase {
     #[prost(message, repeated, tag = "1")]
     pub commands: ::prost::alloc::vec::Vec<BaseCommand>,
 }
-#[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct BaseToPc {
     #[prost(message, repeated, tag = "1")]

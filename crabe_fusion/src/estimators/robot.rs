@@ -23,7 +23,6 @@ pub struct SimpleRobotEstimator {
 
 impl SimpleRobotEstimator {
     pub fn new() -> Self {
-        info!("creating estimator");
         Self {
             latest_vision: None,
         }
@@ -32,8 +31,6 @@ impl SimpleRobotEstimator {
 
 impl<'a> Estimator<RobotKinematics, RobotObservation<'a>> for SimpleRobotEstimator {
     fn update(&mut self, observation: RobotObservation) {
-        info!("{:?}", observation);
-
         match observation {
             RobotObservation::Vision(robot) => {
                 self.latest_vision = Some(robot.data.clone())
@@ -44,7 +41,6 @@ impl<'a> Estimator<RobotKinematics, RobotObservation<'a>> for SimpleRobotEstimat
     }
 
     fn estimate(&self) -> RobotKinematics {
-        info!("estimating");
         RobotKinematics {
             pose: self.latest_vision.as_ref().map(|v| {
                 Pose {

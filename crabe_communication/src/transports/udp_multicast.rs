@@ -16,9 +16,8 @@ impl UdpMulticastTransport {
         socket.set_reuse_address(true)?;
         socket.set_read_timeout(Some(Duration::from_millis(200)))?;
         socket.bind(&SocketAddrV4::new(Ipv4Addr::UNSPECIFIED, port).into())?;
-        //socket.bind(&SocketAddrV4::new(ip, port).into())?;
         socket.join_multicast_v4(&ip, &Ipv4Addr::UNSPECIFIED)?;
-        Ok(UdpMulticastTransport { socket: socket.into(), ip})
+        Ok(UdpMulticastTransport { socket: socket.into() })
     }
 }
 
