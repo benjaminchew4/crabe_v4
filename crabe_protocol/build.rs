@@ -3,13 +3,13 @@ extern crate prost_build;
 use std::path::{Path, PathBuf};
 
 fn compile_packet(filename: &str, protos: &[impl AsRef<Path>], includes: &[impl AsRef<Path>]) {
-    let mut build = prost_build::Config::new();
-
-    build
-        .default_package_filename(filename)
-        .out_dir(PathBuf::from("src/protobuf"))
-        .compile_protos(protos, includes)
-        .unwrap_or_else(|_| panic!("Failed to compile {} protobuf files", filename));
+    // let mut build = prost_build::Config::new();
+    // 
+    // build
+    //     .default_package_filename(filename)
+    //     .out_dir(PathBuf::from("src/protobuf"))
+    //     .compile_protos(protos, includes)
+    //     .unwrap_or_else(|_| panic!("Failed to compile {} protobuf files", filename));
 }
 
 fn main() {

@@ -4,14 +4,14 @@ use crabe_framework::data::world::RobotVelocity;
 use crabe_math::angles::angle_difference;
 use crabe_math::geometry::frame_inv;
 use crate::behaviors::{cond, seq, Behavior, Context, Node, State};
-use crate::behaviors::blackboard::{InputPort, OutputPort, Target};
+use crate::behaviors::blackboard::{InputPort, IntentPort, OutputPort, Target};
 use crate::utils::pose_to_frame;
 
 pub struct MoveTo {
     speed: MoveSpeed,
     error_tolerance: f64,
     target: InputPort<Target>,
-    movement: OutputPort<RobotVelocity>
+    movement: IntentPort<RobotVelocity>
 }
 
 pub enum MoveSpeed {
@@ -20,8 +20,13 @@ pub enum MoveSpeed {
 }
 
 impl MoveTo {
-    pub fn new(target: InputPort<Target>, movement: OutputPort<RobotVelocity>) -> Self {
-        todo!();
+    pub fn new(target: InputPort<Target>, movement: IntentPort<RobotVelocity>) -> Self {
+        Self {
+            target,
+            movement,
+            speed: MoveSpeed::Normal,
+            error_tolerance: 0.1
+        }
     }
 
     pub fn with_speed(mut self, speed: MoveSpeed) -> Self {
@@ -81,7 +86,7 @@ impl Behavior for MoveTo {
     fn tick(&mut self, ctx: &mut Context) -> State {
         let (state, order) = self.compute(ctx);
 
-        ctx.set(&self.movement, order);
+        ctx.commit(&self.movement, order);
         state
     }
 }

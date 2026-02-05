@@ -1,13 +1,13 @@
 use crabe_framework::data::output::{CommandPatch, Kick};
 use crate::behaviors::{Behavior, Context, State};
-use crate::behaviors::blackboard::{ActionIntent, OutputPort};
+use crate::behaviors::blackboard::{ActionIntent, IntentPort, OutputPort};
 
 pub struct ChargeAction {
-    charge_out: OutputPort<bool>
+    charge_out: IntentPort<bool>
 }
 
 impl ChargeAction {
-    pub fn new(charge_out: OutputPort<bool>) -> Self {
+    pub fn new(charge_out: IntentPort<bool>) -> Self {
         Self { charge_out }
     }
 }

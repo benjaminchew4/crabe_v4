@@ -1,14 +1,10 @@
+use std::fmt::Debug;
+use crate::behaviors::blackboard::{IntentsPorts, RobotIntentsPorts, StateSlots};
+use crate::behaviors::Node;
 
 pub mod defense;
 mod utils;
 
 pub trait Strategy: Send + Debug {
-    fn build_tree(&mut self) -> Node;
+    fn build_tree(&mut self, state: &StateSlots, intents: &IntentsPorts) -> Node;
 }
-
-use std::fmt::Debug;
-use std::time::Instant;
-use crabe_framework::data::output::CommandPatch;
-use crabe_framework::data::world::{AllyInfo, Robot, World};
-use crate::behaviors::Node;
-

@@ -12,7 +12,7 @@ use crabe_math::shape::Line;
 use nalgebra::Point2;
 use crate::behaviors::actions::rotate_to::RotateTo;
 use crate::behaviors::actions::target::ball::ComputeBallTarget;
-use crate::behaviors::blackboard::{slot, InputPort, OutputPort};
+use crate::behaviors::blackboard::{InputPort, IntentsPorts, OutputPort, RobotIntentsPorts, StateSlots};
 use crate::strategies::utils::move_and_rotate_to_target;
 
 mod clamp_target;
@@ -24,17 +24,17 @@ const SLOW_BALL_VELOCITY: f64 = 1.0;
 struct GoalKeeper {}
 
 impl Strategy for GoalKeeper {
-    fn build_tree(&mut self) -> Node {
-        let target = slot!(target);
-        let robot_action = slot!(intents.action);
-        let movement = slot!(intents.movement);
-        let charge = slot!(intents.charge);
+    fn build_tree(&mut self, state: &StateSlots, intents: &IntentsPorts) -> Node {
         let charge_and_move_to_ball = par(vec![
             //move_and_rotate_to_target(),
-            action(ChargeAction::new(charge)),  // charges kicker simultaneously
+            action(ChargeAction::new(intents.charge)),  // charges kicker simultaneously
+            action(MoveTo::new(
+                state.target.input(),
+                intents.movement)
+            )
         ]);
 
-        let clear_ball = pipe(vec![
+        let clear_ball = seq(vec![
             cond("BallInPenalty", |ctx| {
                 ctx.world().ball.as_ref().map_or(false, |b| {
                     ctx.world().geometry.ally_penalty.is_inside(&b.position_2d())
@@ -46,19 +46,19 @@ impl Strategy for GoalKeeper {
                     .as_ref()
                     .map_or(false, |b| b.velocity.norm() < SLOW_BALL_VELOCITY)
             }),
-            action(ComputeBallTarget::new(OutputPort::new(target))),
+            action(ComputeBallTarget::new(state.target.output())),
             charge_and_move_to_ball,
             action(KickAction::new(
-                OutputPort::new(robot_action), Kick::ChipKick { power: 4.0 })),
+                intents.action, Kick::ChipKick { power: 4.0 })),
         ]);
 
-        let normal_goalkeeping = pipe(vec![
-            action(ComputeGoalKeepingTarget::new(OutputPort::new(target))),
+        let normal_goalkeeping = seq(vec![
+            action(ComputeGoalKeepingTarget::new(state.target.output())),
             //action(ClampGoalKeepingTarget),
             //
             action(MoveTo::new(
-                InputPort::new(target),
-                OutputPort::new(movement))
+                state.target.input(),
+                intents.movement)
             )
         ]);
 
