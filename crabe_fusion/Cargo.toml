@@ -5,6 +5,5 @@ edition = "2024"
 
 [dependencies]
 crabe_framework = { path = "../crabe_framework" }
-crabe_input = { path = "../crabe_input" }
 tracing = "0.1.44"
 log = "0.4.29"
