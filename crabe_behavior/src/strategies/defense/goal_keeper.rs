@@ -25,10 +25,13 @@ struct GoalKeeper {}
 
 impl Strategy for GoalKeeper {
     fn build_tree(&mut self) -> Node {
-        let target = slot!(bb.target);
+        let target = slot!(target);
+        let robot_action = slot!(intents.action);
+        let movement = slot!(intents.movement);
+        let charge = slot!(intents.charge);
         let charge_and_move_to_ball = par(vec![
             //move_and_rotate_to_target(),
-            action(ChargeAction),  // charges kicker simultaneously
+            action(ChargeAction::new(charge)),  // charges kicker simultaneously
         ]);
 
         let clear_ball = pipe(vec![
@@ -43,15 +46,20 @@ impl Strategy for GoalKeeper {
                     .as_ref()
                     .map_or(false, |b| b.velocity.norm() < SLOW_BALL_VELOCITY)
             }),
-            action(ComputeBallTarget),
+            action(ComputeBallTarget::new(OutputPort::new(target))),
             charge_and_move_to_ball,
-            action(KickAction::new(Kick::ChipKick { power: 4.0 })),
+            action(KickAction::new(
+                OutputPort::new(robot_action), Kick::ChipKick { power: 4.0 })),
         ]);
 
         let normal_goalkeeping = pipe(vec![
             action(ComputeGoalKeepingTarget::new(OutputPort::new(target))),
-            action(ClampGoalKeepingTarget),
-            //move_and_rotate_to_target(InputPort::new(target)),
+            //action(ClampGoalKeepingTarget),
+            //
+            action(MoveTo::new(
+                InputPort::new(target),
+                OutputPort::new(movement))
+            )
         ]);
 
         sel(vec![clear_ball, normal_goalkeeping])

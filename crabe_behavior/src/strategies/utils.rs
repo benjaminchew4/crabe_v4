@@ -13,12 +13,3 @@ pub fn move_and_rotate_to_target(target_orientation: InputPort<f64>,
         action(RotateTo::new())
     ])
 }
-
-pub fn move_to_ball() -> Node {
-    pipe(
-        vec![
-            action(ComputeBallTarget),
-            move_and_rotate_to_target()
-        ]
-    )
-}

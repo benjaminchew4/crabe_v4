@@ -1,49 +1,45 @@
 use std::borrow::Cow;
+use crabe_framework::data::annotation::AnnotationStore;
 use crabe_framework::data::output::{Command, CommandPatch};
-use crate::behaviors::{Behavior, BehaviorFrame, Context, Environment, GlobalContext, LocalContext, Node, State};
+use crabe_framework::data::world::World;
+use crate::behaviors::{Behavior, BehaviorFrame, Context, Node, State};
+use crate::behaviors::blackboard::Blackboard;
 
 pub struct Executor {
+    blackboard: Blackboard,
+    robot_id: u8
     // TODO: config
 }
 
+pub struct Environment<'a> {
+    pub world: &'a World,
+    pub annotations: &'a mut AnnotationStore
+}
+
 impl Executor {
-    pub fn new() -> Self {
+    pub fn new(robot_id: u8) -> Self {
         Self {
-
+            robot_id,
+            blackboard: Default::default()
         }
     }
 
-    fn merge_patches(&self, patches: impl Iterator<Item=CommandPatch>) -> Command {
-        let mut command: Command = Default::default();
-        for patch in patches {
-            command.apply(patch)
-        }
-
-        // TODO: handle conflicts
-        command
-    }
 
 
-    pub fn tick(&mut self, root: &mut Node, environment: &Environment) -> BehaviorFrame {
-        let mut global_context = GlobalContext {
-            patches: vec![],
-            annotations: vec![],
-        };
-
+    pub fn tick(&mut self, root: &mut Node, environment: &mut Environment) -> BehaviorFrame {
         let mut context = Context {
-            global: &mut global_context,
-            local: Cow::Owned(LocalContext::default()),
-            environment
+            robot_id: &self.robot_id,
+            world: environment.world,
+            annotations: environment.annotations,
+            blackboard: &mut self.blackboard,
         };
 
         let state = root.tick(&mut context);
 
-        let command = self.merge_patches(global_context.patches.into_iter());
-
+        let command = (&self.blackboard.intents).into();
         BehaviorFrame {
             command,
             state,
-            annotations: global_context.annotations,
         }
     }
 }

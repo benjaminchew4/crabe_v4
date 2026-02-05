@@ -1,6 +1,45 @@
 use nalgebra::{Point2, Vector3};
-use crabe_framework::data::output::Command;
+use crabe_framework::data::output::{Command, Kick};
+use crabe_framework::data::world::RobotVelocity;
 
+#[derive(Clone)]
+pub enum ActionIntent {
+    Kick(Kick),
+    Dribble(f32)
+}
+
+#[derive(Clone, Default)]
+pub struct Intents {
+    pub movement: RobotVelocity,
+    pub action: Option<ActionIntent>,
+    pub charge: bool
+}
+
+impl Intents {
+    pub fn reset(&mut self) {
+        self.movement = Default::default();
+        self.action = None;
+    }
+}
+
+impl Into<Command> for &Intents {
+    fn into(self) -> Command {
+        let (kick, dribbler) = match self.action {
+            Some(ActionIntent::Kick(kick_action)) => (Some(kick_action), 0.0),
+            Some(ActionIntent::Dribble(dribble_action)) => (None, dribble_action),
+            None => (None, 0.0),
+        };
+
+        Command {
+            forward_velocity: self.movement.linear.x as f32, // TODO: cast this later
+            left_velocity: self.movement.linear.y as f32,
+            angular_velocity: self.movement.angular as f32,
+            charge: self.charge,
+            kick,
+            dribbler,
+        }
+    }
+}
 
 #[derive(Default, Clone)]
 pub struct Target {
@@ -18,21 +57,10 @@ impl Target {
 }
 
 
+#[derive(Default)]
 pub struct Blackboard {
-    pub(crate) target: Target,
-    pub(crate) command: Command
-}
-
-impl<'a> Blackboard {
-    pub fn context(&'a mut self) -> PortContext<'a> {
-        PortContext {
-            blackboard: self
-        }
-    }
-}
-
-pub struct PortContext<'a> {
-    blackboard: &'a mut Blackboard,
+    pub target: Target,
+    pub intents: Intents,
 }
 
 pub struct InputPort<T> {
@@ -70,6 +98,10 @@ impl<T> Slot<T> {
 macro_rules! slot {
     ($field:ident) => {
         crate::behaviors::blackboard::Slot::new(|bb: &crate::behaviors::blackboard::Blackboard| &bb.$field, |bb: &mut crate::behaviors::blackboard::Blackboard| &mut bb.$field)
+    };
+
+    ($($field:ident).+) => {
+        crate::behaviors::blackboard::Slot::new(|bb: &crate::behaviors::blackboard::Blackboard| &bb$(.$field)+, |bb: &mut crate::behaviors::blackboard::Blackboard| &mut bb$(.$field)+)
     };
 }
 

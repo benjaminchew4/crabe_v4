@@ -18,12 +18,28 @@ impl SimpleBallEstimator {
 
 impl<'a> Estimator<Option<Ball>, BallObservation<'a>> for SimpleBallEstimator {
     fn update(&mut self, observation: BallObservation<'a>) {
-
+        match observation { 
+            BallObservation::Vision(vision) => {
+                self.latest_vision = Some(vision.data.clone());
+            }
+            
+        }
         // TODO
     }
 
     fn estimate(&self) -> Option<Ball> {
-        None // TODO
+        self.latest_vision.as_ref().map(|b| {
+            Ball {
+                position: b.position,
+                timestamp: Default::default(), // TODO
+                velocity: Default::default(),
+                acceleration: Default::default(),
+                possession: None, // TODO -> separate
+                last_touch: None, // TODO -> separate
+            }
+        })
+        
+         // TODO
     }
 }
 

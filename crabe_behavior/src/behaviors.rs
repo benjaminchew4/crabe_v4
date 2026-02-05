@@ -10,7 +10,7 @@ use nalgebra::Point2;
 use crabe_framework::data::annotation::{Annotation, AnnotationStore};
 use crabe_framework::data::output::{Command, CommandPatch};
 use crabe_framework::data::world::{AllyInfo, Robot, World};
-use crate::behaviors::blackboard::{Blackboard, InputPort, OutputPort, PortContext};
+use crate::behaviors::blackboard::{Blackboard, InputPort, OutputPort};
 use crate::behaviors::composites::flow::Flow;
 use crate::behaviors::composites::parallel::Parallel;
 use crate::behaviors::conditions::Condition;
@@ -33,7 +33,6 @@ pub struct Context<'a> {
 pub struct BehaviorFrame {
     pub command: Command,
     pub state: State,
-    pub annotations: Vec<Annotation>,
 }
 
 impl<'a> Context<'a> {
@@ -49,7 +48,7 @@ impl<'a> Context<'a> {
         self.world.timestamp
     }
 
-    pub fn get<T>(&self, port: InputPort<T>) -> &T {
+    pub fn get<T>(&self, port: &InputPort<T>) -> &T {
         (port.slot.accessor)(self.blackboard)
     }
 
