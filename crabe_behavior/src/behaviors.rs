@@ -10,7 +10,7 @@ use nalgebra::Point2;
 use crabe_framework::data::annotation::{Annotation, AnnotationStore};
 use crabe_framework::data::output::{Command, CommandPatch};
 use crabe_framework::data::world::{AllyInfo, Robot, World};
-use crate::behaviors::blackboard::{Blackboard, InputPort, IntentPort, OutputPort};
+use crate::behaviors::blackboard::{Blackboard, InputPort, IntentWriter, OutputPort, RobotIntent};
 use crate::behaviors::composites::flow::Flow;
 use crate::behaviors::composites::parallel::Parallel;
 use crate::behaviors::conditions::Condition;
@@ -48,6 +48,7 @@ impl<'a> Context<'a> {
         self.world.timestamp
     }
 
+    #[inline]
     pub fn get<T>(&self, port: &InputPort<T>) -> &T {
         (port.slot.accessor)(&self.blackboard.state)
     }
@@ -56,10 +57,9 @@ impl<'a> Context<'a> {
         let out = (port.slot.accessor_mut)(&mut self.blackboard.state);
         *out = value;
     }
-    
-    pub fn commit<T>(&mut self, port: &IntentPort<T>, value: T) {
-        let out = (port.slot.accessor_mut)(&mut self.blackboard.intents);
-        *out = value;
+
+    pub fn commit<T>(&mut self, writer: &IntentWriter<T>, value: T) {
+        (writer.0)(&mut self.blackboard.intents, value);
     }
 }
 

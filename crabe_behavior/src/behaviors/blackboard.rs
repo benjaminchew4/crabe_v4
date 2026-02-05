@@ -1,6 +1,6 @@
 use std::marker::PhantomData;
 use nalgebra::{Point2, Vector3};
-use crabe_behavior_derive::{IntentPorts, Slots};
+use crabe_behavior_derive::{Writers, Slots};
 //use crabe_behavior_derive::{IntentPorts, Slots};
 use crabe_framework::data::output::{Command, Kick};
 use crabe_framework::data::world::RobotVelocity;
@@ -23,9 +23,6 @@ impl<T> Slot<State, T> {
     pub fn input(self) -> InputPort<T> { InputPort::new(self) }
 }
 
-impl<T> Slot<RobotIntent, T> {
-    pub fn intent(self) -> IntentPort<T> { IntentPort::new(self) }
-}
 
 impl<P, T> Slot<P, T> {
     pub fn new(accessor: fn(&P) -> &T, accessor_mut: fn(&mut P) -> &mut T) -> Self {
@@ -38,7 +35,7 @@ pub enum ActionIntent {
     Kick(Kick),
     Dribble(f32),
 }
-#[derive(Clone, Default, IntentPorts)]
+#[derive(Clone, Default, Writers)]
 pub struct RobotIntent {
     pub movement: RobotVelocity,
     pub action: Option<ActionIntent>,
@@ -112,17 +109,13 @@ impl<T> OutputPort<T> {
     pub fn new(slot: Slot<State, T>) -> Self { Self { slot } }
 }
 
-pub struct IntentPort<T> {
-    pub(super) slot: Slot<RobotIntent, T>,
-}
+pub struct Writer<P, T>(pub(super)fn(&mut P, T));
+pub type IntentWriter<T> = Writer<RobotIntent, T>;
 
-impl<T> IntentPort<T> {
-    pub fn new(slot: Slot<RobotIntent, T>) -> Self { Self { slot } }
-}
 
-impl<T> Copy for IntentPort<T> {}
+impl<T, P> Copy for Writer<T, P> {}
 
-impl<T> Clone for IntentPort<T> {
+impl<T, P> Clone for Writer<T, P> {
     fn clone(&self) -> Self {
         *self
     }

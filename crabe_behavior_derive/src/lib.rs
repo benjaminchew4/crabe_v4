@@ -1,7 +1,7 @@
 // blackboard_macros/src/lib.rs
 use proc_macro::TokenStream;
 use quote::quote;
-use syn::{parse_macro_input, DeriveInput};
+use syn::{parse_macro_input, Data, DeriveInput, Fields};
 
 #[proc_macro_derive(Slots)]
 pub fn derive_slots(input: TokenStream) -> TokenStream {
@@ -45,40 +45,40 @@ pub fn derive_slots(input: TokenStream) -> TokenStream {
     TokenStream::from(expanded)
 }
 
-#[proc_macro_derive(IntentPorts)]
-pub fn derive_intent_ports(input: TokenStream) -> TokenStream {
+#[proc_macro_derive(Writers)]
+pub fn writers_derive(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
-    let name = &input.ident;
-    let ports_name = syn::Ident::new(&format!("{}Ports", name), name.span());
+    let struct_name = input.ident;
 
-    let fields = if let syn::Data::Struct(data) = &input.data {
-        &data.fields
+    let writers_name = syn::Ident::new(&format!("{}Writers", struct_name), struct_name.span());
+
+    let fields = if let Data::Struct(data_struct) = &input.data {
+        match &data_struct.fields {
+            Fields::Named(named) => named.named.iter().collect::<Vec<_>>(),
+            _ => panic!("Writers only works on structs with named fields"),
+        }
     } else {
-        panic!("#[derive(IntentPorts)] only works on structs");
+        panic!("Writers only works on structs");
     };
 
-    let port_fields = fields.iter().map(|f| {
-        let fname = &f.ident;
-        let fty = &f.ty;
-        quote! { pub #fname: crate::behaviors::blackboard::IntentPort<#fty> }
-    });
-
-    let port_inits = fields.iter().map(|f| {
-        let fname = &f.ident;
-        quote! {
-            #fname: crate::behaviors::blackboard::Slot::new(|s: &#name| &s.#fname, |s: &mut #name| &mut s.#fname).intent()
-        }
-    });
+    // Collect into a Vec to avoid iterator move issues
+    let field_idents: Vec<_> = fields.iter().map(|f| f.ident.as_ref().unwrap()).collect();
+    let field_types: Vec<_> = fields.iter().map(|f| &f.ty).collect();
 
     let expanded = quote! {
-        pub struct #ports_name {
-            #(#port_fields),*
+        #[derive(Copy, Clone)]
+        pub struct #writers_name {
+            #(pub #field_idents: Writer<#struct_name, #field_types>),*
         }
 
-        impl #ports_name {
-            pub fn new() -> Self {
+        impl #writers_name {
+            pub const fn new() -> Self {
                 Self {
-                    #(#port_inits),*
+                    #(
+                        #field_idents: Writer(|parent: &mut #struct_name, value: #field_types| {
+                            parent.#field_idents = value
+                        }),
+                    )*
                 }
             }
         }

@@ -12,8 +12,8 @@ use crabe_math::shape::Line;
 use nalgebra::Point2;
 use crate::behaviors::actions::rotate_to::RotateTo;
 use crate::behaviors::actions::target::ball::ComputeBallTarget;
-use crate::behaviors::blackboard::{InputPort, OutputPort, RobotIntentPorts, StateSlots};
-
+use crate::behaviors::blackboard::RobotIntentWriters;
+use crate::behaviors::blackboard::{InputPort, OutputPort, StateSlots};
 mod clamp_target;
 mod compute_target;
 
@@ -23,7 +23,7 @@ const SLOW_BALL_VELOCITY: f64 = 1.0;
 struct GoalKeeper;
 
 impl Strategy for GoalKeeper {
-    fn build_tree(&mut self, state: &StateSlots, intents: &RobotIntentPorts) -> Node {
+    fn build_tree(&mut self, state: &StateSlots, intents: &RobotIntentWriters) -> Node {
         let charge_and_move_to_ball = par(vec![
             action(ChargeAction::new(intents.charge)),  // charges kicker simultaneously
             action(MoveTo::new(

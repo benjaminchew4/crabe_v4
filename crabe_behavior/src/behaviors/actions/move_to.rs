@@ -4,14 +4,14 @@ use crabe_framework::data::world::RobotVelocity;
 use crabe_math::angles::angle_difference;
 use crabe_math::geometry::frame_inv;
 use crate::behaviors::{cond, seq, Behavior, Context, Node, State};
-use crate::behaviors::blackboard::{InputPort, IntentPort, OutputPort, Target};
+use crate::behaviors::blackboard::{InputPort, IntentWriter, OutputPort, Target};
 use crate::utils::pose_to_frame;
 
 pub struct MoveTo {
     speed: MoveSpeed,
     error_tolerance: f64,
     target: InputPort<Target>,
-    movement: IntentPort<RobotVelocity>
+    movement: IntentWriter<RobotVelocity>
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -37,7 +37,7 @@ impl MoveSpeed {
 }
 
 impl MoveTo {
-    pub fn new(target: InputPort<Target>, movement: IntentPort<RobotVelocity>) -> Self {
+    pub fn new(target: InputPort<Target>, movement: IntentWriter<RobotVelocity>) -> Self {
         Self {
             target,
             movement,

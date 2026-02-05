@@ -23,9 +23,7 @@ impl Executor {
             blackboard: Default::default()
         }
     }
-
-
-
+    
     pub fn tick(&mut self, root: &mut Node, environment: &mut Environment) -> BehaviorFrame {
         let mut context = Context {
             robot_id: &self.robot_id,
