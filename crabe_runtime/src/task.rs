@@ -13,7 +13,7 @@ impl TaskQueue {
     }
 
     pub fn add_task(&mut self, task: impl AsyncRunnable + 'static) {
-        //self.pending.push(DynAsyncRunnable::new_box(task));
+        self.pending.push(DynAsyncRunnable::new_box(task));
     }
 
     pub fn drain(&mut self) -> Vec<Box<DynAsyncRunnable<'_>>> {

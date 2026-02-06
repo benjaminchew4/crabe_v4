@@ -18,10 +18,13 @@ pub struct Runtime {
 impl Runnable for Runtime {
     fn run(&mut self, cancel: CancellationToken) -> Result<(), ThreadError> {
         let tasks: Vec<_> = self.tasks.pending.drain(..).collect();
-        
+
         let running = RunningTasks::start_all(&self.async_rt, tasks, cancel.clone());
-
-
+        std::thread::spawn(|| {
+            self.async_rt.block_on(async {
+                running.join_all(|_err| { todo!()}).await
+            })
+        });
         while !cancel.is_cancelled() {
             let tick_start = Instant::now();
             self.pipeline.tick();
@@ -31,9 +34,6 @@ impl Runnable for Runtime {
             }
         }
 
-        self.async_rt.block_on(async {
-            running.join_all(|_err| { todo!()}).await
-        });
 
         Ok(())
     }

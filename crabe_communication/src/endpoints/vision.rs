@@ -57,7 +57,7 @@ impl<T: Transport> AsyncRunnable for VisionReceiver<T> {
                      _ = cancel.cancelled() => break,
                      res = self.try_recv(&mut buf) => match res {
                          Ok(()) => {
-                             //println!("Vision received: {:?}", buf);
+                             println!("Vision received: {:?}", buf);
                          },
                          Err(e) if e.is_fatal() => return Err(e.into()),
                          Err(e) => warn!("{:?}", e)
