@@ -1,12 +1,20 @@
 use std::fmt::Debug;
+use std::future::Future;
+use std::pin::Pin;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+pub use tokio_util::sync::CancellationToken;
 
-pub trait Runnable: Send + Debug + 'static {
-    fn run(&mut self, cancel: CancelToken) -> Result<(), ThreadError>;
+pub trait Runnable {
+    fn run(&mut self, cancel: CancellationToken) -> Result<(), ThreadError>;
 }
 
-#[derive(Clone)]
+#[dynosaur::dynosaur(pub DynAsyncRunnable = dyn(box) AsyncRunnable)]
+pub trait AsyncRunnable: Send {
+    fn run(&mut self, cancel: CancellationToken) -> impl Future<Output = Result<(), ThreadError>> + Send;
+}
+
+/*#[derive(Clone)]
 pub struct CancelToken {
     cancelled: Arc<AtomicBool>,
 }
@@ -19,7 +27,7 @@ impl CancelToken {
     pub fn cancel(&self) { self.cancelled.store(true, Ordering::SeqCst); }
     pub fn is_cancelled(&self) -> bool { self.cancelled.load(Ordering::SeqCst) }
 }
-
+*/
 #[derive(Debug)]
 pub enum ThreadError {
     IO(std::io::Error),

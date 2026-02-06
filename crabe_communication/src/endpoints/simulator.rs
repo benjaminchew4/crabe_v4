@@ -1,0 +1,54 @@
+use std::io::Bytes;
+use std::pin::Pin;
+use flume::{Receiver, RecvError, Sender};
+use prost::bytes::BytesMut;
+use prost::Message;
+use tracing::info;
+use tokio::select;
+use crabe_framework::data::output::{CommandMap, Feedback, FeedbackMap};
+use crabe_framework::runnable::{AsyncRunnable, CancellationToken, Runnable, ThreadError};
+use crabe_protocol::protobuf::simulation_packet::{RobotControl, RobotFeedback};
+use crabe_protocol::protobuf::vision_packet::SslWrapperPacket;
+use crate::endpoints::{EndpointError, BUFFER_SIZE};
+use crate::mapping::simulator::map_commands;
+use crate::mapping::vision::{map_frame, map_geometry};
+use crate::transports::Transport;
+
+#[derive(Debug)]
+pub struct Simulator<T> {
+    transport: T,
+    command_rx: Receiver<CommandMap>,
+    feedback_tx: Sender<FeedbackMap>
+}
+
+impl<T: Transport> Simulator<T> {
+    pub fn new(transport: T, command_rx: Receiver<CommandMap>, feedback_tx: Sender<FeedbackMap>) -> Self {
+        Self {
+            transport,
+            command_rx,
+            feedback_tx
+        }
+    }
+
+    async fn step(&mut self, buf: &mut BytesMut) -> Result<(), EndpointError> {
+        let commands = self.command_rx.recv_async().await.map_err(|_| EndpointError::ChannelClosed)?;
+        let request = map_commands(commands.into_iter());
+        request.encode(buf).map_err(EndpointError::Encode)?;
+        self.transport.send(buf).await.map_err(EndpointError::IO)?;
+        Ok(())
+    }
+}
+
+impl<T: Transport> AsyncRunnable for Simulator<T>{
+
+    fn run(&mut self, cancel: CancellationToken) -> impl Future<Output = Result<(), ThreadError>> {
+        async move {
+            let mut buf = [0u8; BUFFER_SIZE];
+            loop {
+            }
+
+
+            Ok(())
+        }
+    }
+}

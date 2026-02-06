@@ -14,7 +14,7 @@ use figment::{Figment, providers::{Format, Toml, Env}};
 use figment::value::Value;
 use tracing_subscriber::FmtSubscriber;
 use crabe_behavior::behaviors::composites::flow::Mode;
-use crabe_framework::runnable::{CancelToken, Runnable};
+use crabe_framework::runnable::{CancellationToken, Runnable};
 use crate::config::endpoints::RuntimeMode;
 use crate::setup::setup_runtime;
 
@@ -44,7 +44,7 @@ fn main() {
         .doc("files", &doc_content)
         .parse();
 
-    let cancel = CancelToken::new();
+    let cancel = CancellationToken::new();
     let mut runtime = setup_runtime(&config).expect("Error setting up runtime");
     runtime.run(cancel).expect("Error in thread");
 }

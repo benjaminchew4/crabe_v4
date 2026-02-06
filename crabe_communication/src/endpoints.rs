@@ -1,4 +1,6 @@
 pub mod vision;
+mod simulator;
+
 pub const BUFFER_SIZE: usize = 4096;
 
 use std::fmt::Display;
@@ -13,6 +15,7 @@ pub enum EndpointError {
     ChannelClosed,
     Timeout,
     Decode(prost::DecodeError),
+    Encode(prost::EncodeError)
 }
 
 impl From<io::Error> for EndpointError {

@@ -11,3 +11,5 @@ prost = "0.14.3"
 nalgebra = { version = "0.34", features = ["serde-serialize"] }
 jiff = { version = "0.2", features = ["serde"] }
 tracing = { version = "0.1.44" }
+flume = "0.12.0"
+tokio = { version = "1.49.0", features = ["full"] }

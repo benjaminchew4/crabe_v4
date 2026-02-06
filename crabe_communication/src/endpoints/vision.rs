@@ -1,9 +1,10 @@
 use std::fmt::Debug;
 use std::sync::mpsc::Sender;
-use crabe_framework::runnable::{CancelToken, Runnable, ThreadError};
+use crabe_framework::runnable::{AsyncRunnable, CancellationToken, ThreadError};
 use crabe_protocol::protobuf::vision_packet::{SslWrapperPacket};
 use crate::endpoints::{EndpointError, BUFFER_SIZE};
 use prost::Message;
+use tokio::select;
 use tracing::{info, warn};
 use crabe_framework::data::input::vision::{VisionFrame, VisionGeometry};
 use crate::mapping::vision::{map_frame, map_geometry};
@@ -25,8 +26,8 @@ impl<T: Transport> VisionReceiver<T> {
         }
     }
 
-    fn try_recv(&mut self, buf: &mut [u8; BUFFER_SIZE]) -> Result<(), EndpointError> {
-        let len = self.transport.recv(buf)?;
+    async fn try_recv(&mut self, buf: &mut [u8; BUFFER_SIZE]) -> Result<(), EndpointError> {
+        let len = self.transport.recv(buf).await?;
         let packet = SslWrapperPacket::decode(&buf[..len])
             .map_err(EndpointError::Decode)?;
         info!("Received vision packet");
@@ -46,21 +47,26 @@ impl<T: Transport> VisionReceiver<T> {
     }
 }
 
-impl<T: Transport + Send + 'static> Runnable for VisionReceiver<T> {
-    fn run(&mut self, cancel: CancelToken) -> Result<(), ThreadError> {
-        let mut buf = [0u8; BUFFER_SIZE];
-        println!("Running");
+impl<T: Transport> AsyncRunnable for VisionReceiver<T> {
+     fn run(&mut self, cancel: CancellationToken) -> impl Future<Output=Result<(), ThreadError>> {
+         async move {
+             let mut buf = [0u8; BUFFER_SIZE];
+             println!("Running");
+             loop {
+                 select! {
+                     _ = cancel.cancelled() => break,
+                     res = self.try_recv(&mut buf) => match res {
+                         Ok(()) => {
+                             //println!("Vision received: {:?}", buf);
+                         },
+                         Err(e) if e.is_fatal() => return Err(e.into()),
+                         Err(e) => warn!("{:?}", e)
+                     }
+                 }
 
-        while !cancel.is_cancelled() {
-            match self.try_recv(&mut buf) {
-                Ok(()) => {
-                    //println!("Vision received: {:?}", buf);
-                },
-                Err(e) if e.is_fatal() => return Err(e.into()),
-                Err(e) => warn!("{:?}", e)
-            }
-        }
+             }
 
-        Ok(())
+             Ok(())
+         }
     }
 }

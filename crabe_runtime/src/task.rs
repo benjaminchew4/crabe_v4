@@ -1,10 +1,10 @@
 use std::thread;
-use std::thread::JoinHandle;
-use crabe_framework::runnable::{CancelToken, Runnable, ThreadError};
+use tokio::runtime::Runtime;
+use tokio::task::{JoinError, JoinHandle};
+use crabe_framework::runnable::{DynAsyncRunnable, CancellationToken, Runnable, ThreadError, AsyncRunnable};
 
-#[derive(Debug)]
 pub struct TaskQueue {
-    pending: Vec<Box<dyn Runnable>>,
+    pub pending: Vec<Box<DynAsyncRunnable<'static>>>,
 }
 
 impl TaskQueue {
@@ -12,11 +12,11 @@ impl TaskQueue {
         Self { pending: Vec::new() }
     }
 
-    pub fn add_task(&mut self, task: impl Runnable) {
-        self.pending.push(Box::new(task));
+    pub fn add_task(&mut self, task: impl AsyncRunnable + 'static) {
+        //self.pending.push(DynAsyncRunnable::new_box(task));
     }
 
-    pub fn drain(&mut self) -> Vec<Box<dyn Runnable>> {
+    pub fn drain(&mut self) -> Vec<Box<DynAsyncRunnable<'_>>> {
         self.pending.drain(..).collect()
     }
 }
@@ -26,25 +26,25 @@ pub struct RunningTasks {
 }
 
 impl RunningTasks {
-    pub fn start_all(tasks: impl IntoIterator<Item=Box<dyn Runnable>>, cancel: CancelToken) -> RunningTasks {
+    pub fn start_all(rt: &Runtime, tasks: Vec<Box<DynAsyncRunnable<'static>>>, cancel: CancellationToken) -> RunningTasks {
         Self {
             handles: tasks.into_iter()
                 .map(|mut t| {
                     let cancel = cancel.clone(); // clone for this thread
-                    thread::spawn(move || t.run(cancel)) // move into closure
+                    rt.spawn(async move {t.run(cancel).await})// move into closure
                 })
                 .collect(),
         }
     }
 
-    pub fn join_all<F>(self, mut handle_error: F)
+    pub async fn join_all<F>(self, mut handle_error: F)
     where
-        F: FnMut(Box<dyn std::any::Any + Send + 'static>),
+        F: FnMut(JoinError),
     {
         for h in self.handles {
-            if let Err(e) = h.join() {
+            if let Err(e) = h.await {
                 handle_error(e);
-            }
+            } // TODO: handle joined results
         }
     }
 }

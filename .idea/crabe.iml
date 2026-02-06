@@ -12,6 +12,7 @@
       <sourceFolder url="file://$MODULE_DIR$/crabe_communication/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/crabe_output/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/crabe_behavior/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/crabe_behavior_derive/src" isTestSource="false" />
       <excludeFolder url="file://$MODULE_DIR$/crabe_framework/target" />
       <excludeFolder url="file://$MODULE_DIR$/target" />
     </content>

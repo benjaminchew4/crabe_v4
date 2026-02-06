@@ -15,7 +15,8 @@ pub fn setup(cfg: &EndpointConfig,
         let gc = todo!();
     }
 
-    spawn.add_task(vision::build_endpoint(&cfg.vision, &input)?);
+    let vision = vision::build_endpoint(&cfg.vision, &input)?;
+    spawn.add_task(vision);
 
 
     Ok(())
