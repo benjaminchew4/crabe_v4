@@ -26,14 +26,18 @@ impl From<std::io::Error> for SetupError {
 }
 
 pub fn setup_runtime(config: &Config) -> Result<Runtime, SetupError> {
+    let async_rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build().expect("Error setting up async runtime");
     let mut tasks = TaskQueue::new();
     let (input_collector, input_emitters) = crabe_input::make_system();
     let (output_dispatcher, output_receivers) = crabe_output::make_system();
-    endpoints::setup(&config.endpoints, &input_emitters, &output_receivers, &mut tasks)?;
+    async_rt.block_on(async { endpoints::setup(&config.endpoints, &input_emitters, &output_receivers, &mut tasks)})?;
     let fusion = fusion::setup(&config.fusion, &config.common)?;
     let filter_chain = filters::setup(&config.filters, &config.common)?;
     let behavior = behavior::setup(&config.common)?;
     Ok(Runtime {
+        async_rt,
         tasks,
         pipeline: Pipeline {
             world: World::new(WorldConfig {

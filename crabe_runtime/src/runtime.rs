@@ -11,18 +11,15 @@ pub struct Runtime {
     pub tasks: TaskQueue,
     pub pipeline: Pipeline,
     pub tick_duration: Duration,
+    pub async_rt: tokio::runtime::Runtime,
 }
 
 
 impl Runnable for Runtime {
     fn run(&mut self, cancel: CancellationToken) -> Result<(), ThreadError> {
         let tasks: Vec<_> = self.tasks.pending.drain(..).collect();
-
-        let rt = Builder::new_current_thread()
-            .enable_all() // timers, I/O
-            .build()
-            .expect("failed to build runtime");
-        let running = RunningTasks::start_all(&rt, tasks, cancel.clone());
+        
+        let running = RunningTasks::start_all(&self.async_rt, tasks, cancel.clone());
 
 
         while !cancel.is_cancelled() {
@@ -34,7 +31,7 @@ impl Runnable for Runtime {
             }
         }
 
-        rt.block_on(async {
+        self.async_rt.block_on(async {
             running.join_all(|_err| { todo!()}).await
         });
 
