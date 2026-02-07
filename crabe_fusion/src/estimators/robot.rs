@@ -1,7 +1,7 @@
 use std::time::Instant;
 use crabe_framework::data::input::vision::{VisionFrame, VisionRobot};
 use crabe_framework::data::output::CommandMap;
-use crabe_framework::data::world::{Pose, Robot, RobotKinematics};
+use crabe_framework::data::world::{Pose, Robot, RobotKinematics, TeamColor};
 use tracing::info;
 use crate::estimators::Estimator;
 use crate::RobotFrameView;
@@ -50,8 +50,6 @@ impl<'a> Estimator<RobotKinematics, RobotObservation<'a>> for SimpleRobotEstimat
             }).unwrap_or_default(),
             velocity: Default::default(), // TODO
             acceleration: Default::default(), // TODO
-        };
-
-        RobotKinematics::default() // TODO
+        }
     }
 }

@@ -3,6 +3,7 @@ use std::time::Duration;
 use tokio::runtime::Runtime;
 use tracing::error;
 use crabe_behavior::engine::BehaviorEngine;
+use crabe_communication::endpoints::EndpointError;
 use crabe_filter::FilterChain;
 use crabe_framework::data::world::{World, WorldConfig};
 use crabe_framework::runnable::{CancellationToken, ThreadError};
@@ -10,6 +11,7 @@ use crabe_fusion::Fusion;
 use crate::config::Config;
 use crate::pipeline::Pipeline;
 use crate::control_loop::{ControlLoop, TICK_DURATION};
+use crate::setup::endpoints::EndpointSetupError;
 use crate::task::{RunningTasks, TaskQueue};
 
 
@@ -20,19 +22,20 @@ mod filters;
 
 #[derive(Debug)]
 pub enum SetupError {
-    IO(std::io::Error),
+    Endpoint(EndpointSetupError),
 }
 
-impl From<std::io::Error> for SetupError {
-    fn from(err: std::io::Error) -> Self {
-        SetupError::IO(err)
+impl From<EndpointSetupError> for SetupError {
+    fn from(err: EndpointSetupError) -> Self {
+        SetupError::Endpoint(err)
     }
 }
+
 
 fn setup_pipeline(config: &Config, tasks: &mut TaskQueue, rt: &Runtime) -> Result<Pipeline, SetupError> {
     let (input_collector, input_emitters) = crabe_input::make_system();
     let (output_dispatcher, output_receivers) = crabe_output::make_system();
-    rt.block_on(async { endpoints::setup(&config.endpoints, &input_emitters, &output_receivers, tasks)})?;
+    rt.block_on(endpoints::setup(&config.endpoints, &input_emitters, &output_receivers, tasks))?;
     let fusion = fusion::setup(&config.fusion, &config.common)?;
     let filter_chain = filters::setup(&config.filters, &config.common)?;
     let behavior = behavior::setup(&config.common)?;

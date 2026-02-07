@@ -5,7 +5,7 @@ use crabe_framework::runnable::{AsyncRunnable, CancellationToken, Runnable, Thre
 use crate::pipeline::Pipeline;
 use crate::task::{RunningTasks, TaskQueue};
 
-pub const TICK_DURATION: Duration = Duration::from_millis(2000);
+pub const TICK_DURATION: Duration = Duration::from_millis(20);
 
 pub struct ControlLoop {
     pipeline: Pipeline,

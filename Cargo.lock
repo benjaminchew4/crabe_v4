@@ -244,6 +244,7 @@ dependencies = [
  "crabe_math",
  "nalgebra",
  "strum",
+ "tracing",
 ]
 
 [[package]]
@@ -309,6 +310,7 @@ name = "crabe_input"
 version = "0.1.0"
 dependencies = [
  "crabe_framework",
+ "flume",
 ]
 
 [[package]]

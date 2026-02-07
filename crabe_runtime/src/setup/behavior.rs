@@ -4,6 +4,7 @@ use crate::config::common::CommonConfig;
 use crate::setup::SetupError;
 
 pub fn setup(common_config: &CommonConfig) -> Result<BehaviorEngine, SetupError> {
-    let manager = SimpleManager::new();
+    let mut manager = SimpleManager::new();
+    manager.test();
     Ok(BehaviorEngine::new(Box::new(manager)))
 }

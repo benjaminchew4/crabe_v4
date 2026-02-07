@@ -1,7 +1,5 @@
 use std::process::Command;
-use std::sync::mpsc::Sender;
-use std::sync::mpsc;
-use std::sync::mpsc::Receiver;
+use flume::{Receiver, Sender};
 use crabe_framework::data::output::{CommandMap, OutputBatch};
 use crabe_framework::data::world::World;
 
@@ -12,7 +10,7 @@ pub struct OutputDispatcher {
 
 impl OutputDispatcher {
     pub fn dispatch(&self, batch: OutputBatch) {
-        self.command_tx.send(batch.commands);
+        self.command_tx.send(batch.commands).expect("Failed to dispatch commands");
     }
 }
 
@@ -22,7 +20,7 @@ pub struct OutputReceivers {
 
 
 pub fn make_system() -> (OutputDispatcher, OutputReceivers) {
-    let (command_tx, command_rx) = mpsc::channel();
+    let (command_tx, command_rx) = flume::unbounded();
     (OutputDispatcher {
         command_tx
     },

@@ -119,7 +119,7 @@ impl Fusion {
     fn update_from_vision<'a>(&mut self, frames: &[VisionFrame]) {
         //info!("frames: {}", frames.len());
         for role in TeamRole::all() {
-            let team_color = self.team_color;
+            let team_color = role.get_color(self.team_color);
 
             let (estimators, maker) = match role {
                 TeamRole::Allies => (&mut self.allies, &self.new_ally),

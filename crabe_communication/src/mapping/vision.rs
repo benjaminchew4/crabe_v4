@@ -46,10 +46,10 @@ pub fn map_frame(mut raw: SslDetectionFrame) -> VisionFrame {
         balls: raw.balls.drain(..).map(
             |b| map_ball(b)
         ).collect(),
-        blue_robots: raw.robots_yellow.drain(..).into_iter().filter_map(
+        blue_robots: raw.robots_blue.drain(..).into_iter().filter_map(
             |r| map_robot(r)
         ).collect(),
-        yellow_robots: raw.robots_blue.into_iter().filter_map(
+        yellow_robots: raw.robots_yellow.into_iter().filter_map(
             |r| map_robot(r)
         ).collect()
     }

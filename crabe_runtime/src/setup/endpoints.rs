@@ -6,18 +6,41 @@ use crabe_input::InputEmitters;
 use crabe_output::OutputReceivers;
 use crate::config::endpoints::EndpointConfig;
 use crate::task::TaskQueue;
-pub mod vision;
-pub fn setup(cfg: &EndpointConfig,
+mod vision;
+mod simulator;
+
+#[derive(Debug, Clone)]
+pub enum Source {
+    Vision,
+    Simulator
+}
+
+#[derive(Debug)]
+pub struct EndpointSetupError {
+    pub source: Source,
+    pub io: io::Error,
+}
+
+impl EndpointSetupError {
+    pub fn new(source: Source, io: io::Error) -> EndpointSetupError {
+        EndpointSetupError { source, io }
+    }
+}
+
+pub async fn setup(cfg: &EndpointConfig,
          input: &InputEmitters,
          output: &OutputReceivers,
-         spawn: &mut TaskQueue) -> Result<(), io::Error> {
+         spawn: &mut TaskQueue) -> Result<(), EndpointSetupError> {
     if cfg.enable_gc {
         let gc = todo!();
     }
-
-    let vision = vision::build_endpoint(&cfg.vision, &input)?;
+    println!("Setting up simulator");
+    let simulator = simulator::build_endpoint(&cfg.simulator_yellow.as_ref().unwrap(), &input, output).await
+        .map_err(|e| EndpointSetupError::new(Source::Simulator, e))?; // TODO: config team color
+    spawn.add_task(simulator);
+    let vision = vision::build_endpoint(&cfg.vision, &input)
+        .map_err(|e| EndpointSetupError::new(Source::Vision, e))?;
     spawn.add_task(vision);
-
 
     Ok(())
 }
