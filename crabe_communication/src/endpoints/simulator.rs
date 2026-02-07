@@ -3,9 +3,10 @@ use std::pin::Pin;
 use flume::{Receiver, RecvError, Sender};
 use prost::bytes::BytesMut;
 use prost::Message;
-use tracing::info;
+use tracing::{info, warn};
 use tokio::select;
-use crabe_framework::data::output::{CommandMap, Feedback, FeedbackMap};
+use crabe_framework::constant::MAX_ID_ROBOTS;
+use crabe_framework::data::output::{Command, CommandMap, Feedback, FeedbackMap};
 use crabe_framework::runnable::{AsyncRunnable, CancellationToken, Runnable, ThreadError};
 use crabe_protocol::protobuf::simulation_packet::{RobotControl, RobotFeedback};
 use crabe_protocol::protobuf::vision_packet::SslWrapperPacket;
@@ -31,10 +32,11 @@ impl<T: Transport> Simulator<T> {
     }
 
     async fn step(&mut self, buf: &mut BytesMut) -> Result<(), EndpointError> {
+        buf.clear(); // TODO?
         let commands = self.command_rx.recv_async().await.map_err(|_| EndpointError::ChannelClosed)?;
         let request = map_commands(commands.into_iter());
         request.encode(buf).map_err(EndpointError::Encode)?;
-        self.transport.send(buf).await.map_err(EndpointError::IO)?;
+        self.transport.send(&buf[..]).await.map_err(EndpointError::IO)?;
         Ok(())
     }
 }
@@ -43,10 +45,21 @@ impl<T: Transport> AsyncRunnable for Simulator<T>{
 
     fn run(&mut self, cancel: CancellationToken) -> impl Future<Output = Result<(), ThreadError>> {
         async move {
-            let mut buf = [0u8; BUFFER_SIZE];
+            let mut buf = BytesMut::new();
+            println!("Running");
             loop {
-            }
+                select! {
+                     _ = cancel.cancelled() => break,
+                     res = self.step(&mut buf) => match res {
+                         Ok(()) => {
+                             println!("Command sent: {:?}", buf);
+                         },
+                         Err(e) if e.is_fatal() => return Err(e.into()),
+                         Err(e) => warn!("{:?}", e)
+                     }
+                 }
 
+            }
 
             Ok(())
         }

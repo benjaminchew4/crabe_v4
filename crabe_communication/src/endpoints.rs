@@ -1,5 +1,5 @@
 pub mod vision;
-mod simulator;
+pub mod simulator;
 
 pub const BUFFER_SIZE: usize = 4096;
 

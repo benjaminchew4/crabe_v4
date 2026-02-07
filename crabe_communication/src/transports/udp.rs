@@ -12,21 +12,12 @@ pub struct UdpTransport {
 }
 
 impl UdpTransport {
-    pub fn connect(ip: Ipv4Addr, port: u16) -> Result<Self, Error> {
-        let socket = Socket::new(Domain::IPV4, Type::DGRAM, Some(Protocol::UDP))?;
-        socket.set_reuse_address(true)?;
-        socket.set_nonblocking(true)?;
-
-        #[cfg(unix)]
-        socket.set_reuse_port(true)?;
-
-        socket.bind(&SocketAddrV4::new(Ipv4Addr::UNSPECIFIED, port).into())?;
-        socket.join_multicast_v4(&ip, &Ipv4Addr::UNSPECIFIED)?;
-
-        socket.set_nonblocking(true)?;
+    pub async fn connect(ip: Ipv4Addr, port: u16) -> Result<Self, Error> {
+        let socket = UdpSocket::bind(SocketAddr::new(Ipv4Addr::UNSPECIFIED.into(), 0)).await?;
+        socket.connect(SocketAddrV4::new(ip, port)).await?;
 
         Ok(UdpTransport {
-            socket: UdpSocket::from_std(socket.into())?
+            socket
         })
     }
 }

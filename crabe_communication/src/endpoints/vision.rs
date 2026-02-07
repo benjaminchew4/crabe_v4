@@ -1,5 +1,6 @@
 use std::fmt::Debug;
-use std::sync::mpsc::Sender;
+use std::io::{Bytes, Cursor};
+use flume::Sender;
 use crabe_framework::runnable::{AsyncRunnable, CancellationToken, ThreadError};
 use crabe_protocol::protobuf::vision_packet::{SslWrapperPacket};
 use crate::endpoints::{EndpointError, BUFFER_SIZE};
@@ -27,10 +28,11 @@ impl<T: Transport> VisionReceiver<T> {
     }
 
     async fn try_recv(&mut self, buf: &mut [u8; BUFFER_SIZE]) -> Result<(), EndpointError> {
-        let len = self.transport.recv(buf).await?;
-        let packet = SslWrapperPacket::decode(&buf[..len])
+        let mut buf: [u8; BUFFER_SIZE] = [0u8; BUFFER_SIZE];
+        let len = self.transport.recv(&mut buf).await?;
+        let packet = SslWrapperPacket::decode(Cursor::new(&buf[0..len]))
             .map_err(EndpointError::Decode)?;
-        info!("Received vision packet");
+        //info!("Received vision packet");
         if let Some(raw_frame) = packet.detection {
             let frame = map_frame(raw_frame);
             self.frame_tx.send(frame).map_err(|_| EndpointError::ChannelClosed)?;
@@ -51,13 +53,12 @@ impl<T: Transport> AsyncRunnable for VisionReceiver<T> {
      fn run(&mut self, cancel: CancellationToken) -> impl Future<Output=Result<(), ThreadError>> {
          async move {
              let mut buf = [0u8; BUFFER_SIZE];
-             println!("Running");
              loop {
                  select! {
                      _ = cancel.cancelled() => break,
                      res = self.try_recv(&mut buf) => match res {
                          Ok(()) => {
-                             println!("Vision received: {:?}", buf);
+                             //info!("Vision received: {:?}", buf);
                          },
                          Err(e) if e.is_fatal() => return Err(e.into()),
                          Err(e) => warn!("{:?}", e)
