@@ -7,24 +7,22 @@ use crate::task::{RunningTasks, TaskQueue};
 
 pub const TICK_DURATION: Duration = Duration::from_millis(2000);
 
-pub struct Runtime {
-    pub tasks: TaskQueue,
-    pub pipeline: Pipeline,
-    pub tick_duration: Duration,
-    pub async_rt: tokio::runtime::Runtime,
+pub struct ControlLoop {
+    pipeline: Pipeline,
+    tick_duration: Duration,
+}
+
+impl ControlLoop {
+    pub fn new(pipeline: Pipeline, tick_duration: Duration) -> Self {
+        Self {
+            pipeline, tick_duration
+        }
+    }
 }
 
 
-impl Runnable for Runtime {
+impl Runnable for ControlLoop {
     fn run(&mut self, cancel: CancellationToken) -> Result<(), ThreadError> {
-        let tasks: Vec<_> = self.tasks.pending.drain(..).collect();
-
-        let running = RunningTasks::start_all(&self.async_rt, tasks, cancel.clone());
-        std::thread::spawn(|| {
-            self.async_rt.block_on(async {
-                running.join_all(|_err| { todo!()}).await
-            })
-        });
         while !cancel.is_cancelled() {
             let tick_start = Instant::now();
             self.pipeline.tick();

@@ -1,8 +1,8 @@
 mod config;
 mod task;
 mod setup;
-mod runtime;
 mod pipeline;
+mod control_loop;
 
 use std::env;
 use conf::Conf;
@@ -12,19 +12,13 @@ use crate::config::Config;
 use crate::task::TaskQueue;
 use figment::{Figment, providers::{Format, Toml, Env}};
 use figment::value::Value;
+use tokio::runtime;
 use tracing_subscriber::FmtSubscriber;
 use crabe_behavior::behaviors::composites::flow::Mode;
 use crabe_framework::runnable::{CancellationToken, Runnable};
 use crate::config::endpoints::RuntimeMode;
-use crate::setup::setup_runtime;
+use crate::setup::{setup_control_loop, start_tasks};
 
-fn build_transports() {
-
-}
-
-struct CrabeSystem {
-    input_collector: InputCollector,
-}
 fn main() {
     let log_subscriber = FmtSubscriber::new();
     tracing::subscriber::set_global_default(log_subscriber)
@@ -45,6 +39,14 @@ fn main() {
         .parse();
 
     let cancel = CancellationToken::new();
-    let mut runtime = setup_runtime(&config).expect("Error setting up runtime");
-    runtime.run(cancel).expect("Error in thread");
+    let mut tasks = TaskQueue::new();
+    let runtime = runtime::Builder::new_current_thread().enable_all().build()
+        .expect("Error setting up async runtime");
+    let mut control_loop = setup_control_loop(&config, &mut tasks, &runtime)
+        .expect("Error setting up control loop");
+    let handle = start_tasks(tasks, runtime, cancel.child_token());
+    control_loop.run(cancel.child_token())
+        .expect("Control loop failed");
+    handle.join()
+        .expect("Error joining task thread");
 }

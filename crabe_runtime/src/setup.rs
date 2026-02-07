@@ -1,12 +1,16 @@
+use std::thread::JoinHandle;
 use std::time::Duration;
+use tokio::runtime::Runtime;
+use tracing::error;
 use crabe_behavior::engine::BehaviorEngine;
 use crabe_filter::FilterChain;
 use crabe_framework::data::world::{World, WorldConfig};
+use crabe_framework::runnable::{CancellationToken, ThreadError};
 use crabe_fusion::Fusion;
 use crate::config::Config;
 use crate::pipeline::Pipeline;
-use crate::runtime::{Runtime, TICK_DURATION};
-use crate::task::TaskQueue;
+use crate::control_loop::{ControlLoop, TICK_DURATION};
+use crate::task::{RunningTasks, TaskQueue};
 
 
 pub mod endpoints;
@@ -25,31 +29,42 @@ impl From<std::io::Error> for SetupError {
     }
 }
 
-pub fn setup_runtime(config: &Config) -> Result<Runtime, SetupError> {
-    let async_rt = tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build().expect("Error setting up async runtime");
-    let mut tasks = TaskQueue::new();
+fn setup_pipeline(config: &Config, tasks: &mut TaskQueue, rt: &Runtime) -> Result<Pipeline, SetupError> {
     let (input_collector, input_emitters) = crabe_input::make_system();
     let (output_dispatcher, output_receivers) = crabe_output::make_system();
-    async_rt.block_on(async { endpoints::setup(&config.endpoints, &input_emitters, &output_receivers, &mut tasks)})?;
+    rt.block_on(async { endpoints::setup(&config.endpoints, &input_emitters, &output_receivers, tasks)})?;
     let fusion = fusion::setup(&config.fusion, &config.common)?;
     let filter_chain = filters::setup(&config.filters, &config.common)?;
     let behavior = behavior::setup(&config.common)?;
-    Ok(Runtime {
-        async_rt,
-        tasks,
-        pipeline: Pipeline {
-            world: World::new(WorldConfig {
-                team_color: config.common.team_color,
-                change_side: config.change_side,
-            }),
-            input_collector,
-            fusion,
-            filter_chain,
-            behavior,
-            output_dispatcher,
-        }, // TODO: builder
-        tick_duration: TICK_DURATION,
+    Ok(Pipeline {
+        world: World::new(WorldConfig {
+            team_color: config.common.team_color,
+            change_side: config.change_side,
+        }),
+        input_collector,
+        fusion,
+        filter_chain,
+        behavior,
+        output_dispatcher,
+    })
+}
+
+pub fn setup_control_loop(config: &Config, tasks: &mut TaskQueue, rt: &Runtime) -> Result<ControlLoop, SetupError> {
+    let pipeline = setup_pipeline(config, tasks, rt)?;
+    Ok(
+        ControlLoop::new(pipeline, TICK_DURATION)
+    )
+}
+
+pub fn start_tasks(mut tasks: TaskQueue, runtime: Runtime, cancel: CancellationToken) -> JoinHandle<()> {
+    let tasks: Vec<_> = tasks.pending.drain(..).collect();
+
+    let running = RunningTasks::start_all(&runtime, tasks, cancel.clone());
+    std::thread::spawn(move || {
+        runtime.block_on(async {
+            running.join_all(|e| {
+                error!("Task failed: {:?}", e)
+            }).await;
+        })
     })
 }

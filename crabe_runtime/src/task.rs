@@ -39,12 +39,12 @@ impl RunningTasks {
 
     pub async fn join_all<F>(self, mut handle_error: F)
     where
-        F: FnMut(JoinError),
+        F: FnMut(ThreadError),
     {
         for h in self.handles {
-            if let Err(e) = h.await {
+            if let Ok(Err(e)) = h.await {
                 handle_error(e);
-            } // TODO: handle joined results
+            } // TODO: handle join error
         }
     }
 }
