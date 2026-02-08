@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use bimap::BiMap;
+use bimap::{BiHashMap};
 use tracing::warn;
 use crabe_framework::data::annotation::AnnotationStore;
 use crabe_framework::data::output::{CommandMap, CommandPatch};
@@ -17,7 +17,7 @@ pub struct SimpleManager<A> {
     executors: ExecutorStore,
     strategy_assigner: A,
     current_play: Box<dyn Play>,
-    assigned: BiMap<u8, usize>,
+    assigned: BiHashMap<u8, usize>,
     should_update: bool,
 }
 
@@ -34,7 +34,7 @@ impl ExecutorStore {
         self.keeper = Some(Executor::new(play_strategies.keeper));
     }
 
-    pub fn tick(&mut self, assigned: &BiMap<u8, usize>, environment: &mut Environment) -> HashMap<u8, BehaviorFrame> {
+    pub fn tick(&mut self, assigned: &BiHashMap<u8, usize>, environment: &mut Environment) -> HashMap<u8, BehaviorFrame> {
         let keeper_id = environment.world.keeper_id;
         let mut frames: HashMap<u8, BehaviorFrame> = self
             .outfield
@@ -63,7 +63,7 @@ impl<A: StrategyAssigner> SimpleManager<A> {
     pub fn new(strategy_assigner: A) -> Self {
         Self {
             executors: ExecutorStore::default(),
-            assigned: BiMap::new(),
+            assigned: BiHashMap::new(),
             strategy_assigner,
             current_play: Box::new(Attack),
             should_update: true,

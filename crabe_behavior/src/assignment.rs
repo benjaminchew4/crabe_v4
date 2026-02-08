@@ -2,7 +2,7 @@ use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 use std::fmt::Debug;
 use std::hash::RandomState;
-use bimap::BiMap;
+use bimap::{BiHashMap, BiMap};
 use crabe_framework::data::world::World;
 use crate::strategies::Strategy;
 use crate::utils::get_enemy_keeper_id;
@@ -23,7 +23,7 @@ impl StrategyAssigner for GreedyAssigner {
         &self,
         strategies: impl IntoIterator<Item=(usize, &'a Box<dyn Strategy>)>,
         world: &World,
-    ) -> BiMap<u8, usize> {
+    ) -> BiHashMap<u8, usize> {
         let mut assigned: BiMap<u8, usize> = BiMap::new();
         let mut available: HashSet<u8> = world.allies_bot.keys().cloned().collect();
         available.remove(&world.keeper_id);
@@ -54,5 +54,5 @@ pub trait StrategyAssigner: Debug +Send {
         &self,
         strategies: impl IntoIterator<Item=(usize, &'a Box<dyn Strategy>)>,
         world: &World,
-    ) -> BiMap<u8, usize>;
+    ) -> BiHashMap<u8, usize>;
 }

@@ -1,11 +1,11 @@
+mod utils;
 pub mod managers;
-pub mod plans;
 pub mod engine;
 pub mod behaviors;
 pub mod strategies;
-mod utils;
 pub mod assignment;
-mod plays;
+pub mod formations;
+pub mod plays;
 
 pub enum Role {
     Attacker,
