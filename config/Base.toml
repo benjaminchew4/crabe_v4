@@ -1,5 +1,6 @@
 [default]
 change_side = false
+keeper = 3
 
 [default.common]
 team_color = "yellow"

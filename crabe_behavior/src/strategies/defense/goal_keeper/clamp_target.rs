@@ -1,10 +1,10 @@
-use crate::behaviors::{Behavior, Context, State};
+use crate::behaviors::{Behavior, Context, Status};
 
-
+#[derive(Debug)]
 pub struct ClampGoalKeepingTarget;
 
 impl Behavior for ClampGoalKeepingTarget {
-    fn tick(&mut self, ctx: &mut Context) -> State {
+    fn tick(&mut self, ctx: &mut Context) -> Status {
         // let world = ctx.world();
         // 
         // let goal_half_width = world.geometry.ally_goal.width / 2.0;
@@ -15,6 +15,6 @@ impl Behavior for ClampGoalKeepingTarget {
         // 
         // }
 
-        State::Success
+        Status::Success
     }
 }

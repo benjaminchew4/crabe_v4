@@ -6,11 +6,10 @@ use crate::strategies::Strategy;
 use crate::strategies::defense::goal_keeper::clamp_target::ClampGoalKeepingTarget;
 use crate::strategies::defense::goal_keeper::compute_target::ComputeGoalKeepingTarget;
 use crabe_framework::data::output::Kick;
-use crabe_framework::data::world::{Ball, EnemyInfo, Robot, World};
+use crabe_framework::data::world::{AllyInfo, Ball, EnemyInfo, Robot, World};
 use crabe_math::vectors::vector_from_angle;
 use crabe_math::shape::Line;
 use nalgebra::Point2;
-use crate::behaviors::actions::rotate_to::RotateTo;
 use crate::behaviors::actions::target::ball::ComputeBallTarget;
 use crate::behaviors::blackboard::RobotIntentWriters;
 use crate::behaviors::blackboard::{InputPort, OutputPort, StateSlots};
@@ -20,10 +19,20 @@ mod compute_target;
 const SLOW_BALL_VELOCITY: f64 = 1.0;
 
 #[derive(Debug)]
-struct GoalKeeper;
+pub struct GoalKeeper;
+
+impl GoalKeeper {
+    pub fn new() -> GoalKeeper {
+        GoalKeeper
+    }
+}
 
 impl Strategy for GoalKeeper {
-    fn build_tree(&mut self, state: &StateSlots, intents: &RobotIntentWriters) -> Node {
+    fn cost(&self, robot: &Robot<AllyInfo>, world: &World) -> f64 {
+        0.0
+    }
+
+    fn build_tree(&self, state: &StateSlots, intents: &RobotIntentWriters) -> Node {
         let charge_and_move_to_ball = par(vec![
             action(ChargeAction::new(intents.charge)),  // charges kicker simultaneously
             action(MoveTo::new(state.target.input(), intents.movement))

@@ -9,3 +9,5 @@ nalgebra = "0.34"
 crabe_math = { path = "../crabe_math" }
 strum = "0.27.2"
 crabe_behavior_derive = { path = "../crabe_behavior_derive" }
+tracing = "0.1.44"
+bimap = "0.6.3"

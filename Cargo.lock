@@ -107,6 +107,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 
 [[package]]
+name = "bimap"
+version = "0.6.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "230c5f1ca6a325a32553f8640d31ac9b49f2411e901e427570154868b46da4f7"
+
+[[package]]
 name = "bitflags"
 version = "2.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -239,6 +245,7 @@ checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
 name = "crabe_behavior"
 version = "0.1.0"
 dependencies = [
+ "bimap",
  "crabe_behavior_derive",
  "crabe_framework",
  "crabe_math",
@@ -320,6 +327,10 @@ dependencies = [
  "nalgebra",
  "serde",
 ]
+
+[[package]]
+name = "crabe_navigation"
+version = "0.1.0"
 
 [[package]]
 name = "crabe_output"

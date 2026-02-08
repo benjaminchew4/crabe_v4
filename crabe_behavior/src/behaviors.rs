@@ -5,6 +5,7 @@ pub mod executor;
 pub mod blackboard;
 
 use std::borrow::Cow;
+use std::fmt::Debug;
 use std::time::Instant;
 use nalgebra::Point2;
 use crabe_framework::data::annotation::{Annotation, AnnotationStore};
@@ -16,7 +17,7 @@ use crate::behaviors::composites::parallel::Parallel;
 use crate::behaviors::conditions::Condition;
 
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub enum State {
+pub enum Status {
     Running,
     Failure,
     Success
@@ -32,7 +33,7 @@ pub struct Context<'a> {
 
 pub struct BehaviorFrame {
     pub command: Command,
-    pub state: State,
+    pub state: Status,
 }
 
 impl<'a> Context<'a> {
@@ -69,13 +70,14 @@ pub struct Output {
 }
 
 
-pub trait Behavior: Send {
+pub trait Behavior: Send + Debug {
     fn name(&self) -> &'static str {
         "Unnamed"
     }
-    fn tick(&mut self, ctx: &mut Context) -> State;
+    fn tick(&mut self, ctx: &mut Context) -> Status;
 }
 
+#[derive(Debug)]
 pub enum Node {
     Parallel(Parallel),
     Flow(Flow),
@@ -94,7 +96,7 @@ impl Node {
 }
 
 impl Behavior for Node {
-    fn tick(&mut self, ctx: &mut Context) -> State {
+    fn tick(&mut self, ctx: &mut Context) -> Status {
         match self {
             Node::Parallel(parallel) => parallel.tick(ctx),
             Node::Flow(sequencer) => sequencer.tick(ctx),

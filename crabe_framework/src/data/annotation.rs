@@ -5,7 +5,7 @@ use serde_with::serde_as;
 use std::collections::HashMap;
 
 #[serde_as]
-#[derive(Clone, Default, Serialize)]
+#[derive(Clone, Default, Serialize, Debug)]
 #[serde(rename_all = "camelCase")]
 /// A structure for storing and managing named annotations to be drawn on the SSL RoboCup field viewer.
 pub struct AnnotationStore {
@@ -13,7 +13,7 @@ pub struct AnnotationStore {
     annotations: HashMap<String, Annotation>,
 }
 /// An enumeration representing various annotation types that can be displayed in the SSL RoboCup field viewer.
-#[derive(Clone, Serialize)]
+#[derive(Clone, Serialize, Debug)]
 #[serde(tag = "kind", content = "content", rename_all = "camelCase")]
 pub enum Annotation {
     Circle(Circle),

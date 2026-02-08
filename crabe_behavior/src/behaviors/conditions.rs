@@ -1,8 +1,15 @@
-use crate::behaviors::{Behavior, Context, State};
+use std::fmt::{Debug, Formatter};
+use crate::behaviors::{Behavior, Context, Status};
 
 pub struct Condition {
     name: &'static str,
     predicate: Box<dyn Fn(&Context) -> bool + Send>,
+}
+
+impl Debug for Condition {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.name) // TODO
+    }
 }
 
 impl Condition
@@ -17,11 +24,11 @@ impl Behavior for Condition
     fn name(&self) -> &'static str {
         self.name
     }
-    fn tick(&mut self, ctx: &mut Context) -> State {
+    fn tick(&mut self, ctx: &mut Context) -> Status {
         if (self.predicate)(ctx) {
-            State::Success
+            Status::Success
         } else {
-            State::Failure
+            Status::Failure
         }
     }
 }

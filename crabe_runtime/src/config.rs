@@ -24,5 +24,7 @@ pub struct Config {
     #[conf(flatten)]
     pub filters: FilterConfig,
     #[conf(flatten)]
-    pub common: CommonConfig
+    pub common: CommonConfig,
+    #[conf(long)]
+    pub keeper: u8
 }

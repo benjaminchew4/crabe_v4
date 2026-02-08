@@ -1,7 +1,8 @@
 use crabe_framework::data::output::{CommandPatch, Kick};
-use crate::behaviors::{Behavior, Context, State};
+use crate::behaviors::{Behavior, Context, Status};
 use crate::behaviors::blackboard::{ActionIntent, IntentWriter, OutputPort};
 
+#[derive(Debug)]
 pub struct ChargeAction {
     charge_out: IntentWriter<bool>
 }
@@ -13,8 +14,8 @@ impl ChargeAction {
 }
 
 impl Behavior for ChargeAction {
-    fn tick(&mut self, ctx: &mut Context) -> State {
+    fn tick(&mut self, ctx: &mut Context) -> Status {
         ctx.commit(&self.charge_out, true);
-        State::Success
+        Status::Success
     }
 }

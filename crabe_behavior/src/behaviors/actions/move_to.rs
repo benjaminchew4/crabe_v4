@@ -1,16 +1,20 @@
-use nalgebra::{Point2, Vector2, Vector3};
+use nalgebra::{Isometry2, Point2, Vector2, Vector3};
 use crabe_framework::data::output::CommandPatch;
-use crabe_framework::data::world::RobotVelocity;
+use crabe_framework::data::world::{AllyInfo, Pose, Robot, RobotVelocity};
 use crabe_math::angles::angle_difference;
-use crabe_math::geometry::frame_inv;
-use crate::behaviors::{cond, seq, Behavior, Context, Node, State};
-use crate::behaviors::blackboard::{InputPort, IntentWriter, OutputPort, Target};
+use crabe_math::geometry::{frame, frame_inv};
+use tracing::info;
+use crate::behaviors::{cond, seq, Behavior, Context, Node, Status};
+use crate::behaviors::blackboard::{InputPort, IntentWriter, OutputPort};
 use crate::utils::pose_to_frame;
 
+
+
+#[derive(Debug)]
 pub struct MoveTo {
     speed: MoveSpeed,
     error_tolerance: f64,
-    target: InputPort<Target>,
+    target: InputPort<Pose>,
     movement: IntentWriter<RobotVelocity>
 }
 
@@ -37,12 +41,12 @@ impl MoveSpeed {
 }
 
 impl MoveTo {
-    pub fn new(target: InputPort<Target>, movement: IntentWriter<RobotVelocity>) -> Self {
+    pub fn new(target: InputPort<Pose>, movement: IntentWriter<RobotVelocity>) -> Self {
         Self {
             target,
             movement,
             speed: MoveSpeed::Normal,
-            error_tolerance: 0.1
+            error_tolerance: 0.7
         }
     }
 
@@ -59,50 +63,56 @@ impl MoveTo {
 
 impl MoveTo {
 
-    fn compute(&mut self, ctx: &Context) -> (State, RobotVelocity) {
-        let mut order = RobotVelocity::default();
+    fn compute(&mut self, ctx: &Context) -> (Status, Vector3<f64>) {
+        let mut order = Vector3::new(0., 0., 0.);
         let robot = match ctx.robot() {
             Some(robot) => robot,
-            None => return (State::Failure, order)
+            None => return (Status::Failure, order)
         };
 
         let ti = frame_inv(pose_to_frame(robot.pose()));
 
-        // set the target position and orientation to the current position and orientation of the robot if they are not set
-
         // calculate position command
         let target = ctx.get(&self.target);
+        //if id != KEEPER_ID{
+        //    target = penalty_zone_prevention(&robot.pose.position, &target, world);
+        //}
+        //if self.avoidance{
+        //    target = obstacle_avoidance(&target, robot, world, _tools);
+        //}
         //_tools.annotations.add_circle(vec!["target".to_string(), id.to_string()].join("-"),Circle::new(target, 0.1));
         let target_in_robot = ti * Point2::new(target.position.x, target.position.y);
-        order.linear.x = target_in_robot[0];
-        order.linear.y = target_in_robot[1];
+        order.x = target_in_robot[0];
+        order.y = target_in_robot[1];
+
+        // calculate orientation command
+        let orientation = target.orientation;
+        order.z = angle_difference(orientation, robot.orientation());
 
         // if the robot is close to the target orientation, it will stop this moveto
-        let arrived = order.linear.norm() < self.error_tolerance.into();
+        let arrived = order.norm() < self.error_tolerance;
         if arrived {
-            return (State::Success, order);
+            return (Status::Success, order);
         }
 
-        let orientation = target.orientation;
-        order.angular = angle_difference(orientation, robot.orientation());
+        // mutliply by the speed factors
+        order.x = self.speed.linear() * order.x;
+        order.y = self.speed.linear() * order.y;
+        order.z = self.speed.angular() * order.z;
 
-
-        // multiply by the speed factors
-        let speed = self.speed.linear();
-        order.linear.x = (speed * order.linear.x).into();
-        order.linear.y = speed * order.linear.y;
-        order.angular = self.speed.angular();
-
-
-        (State::Running, order)
+        (Status::Running, order)
     }
 }
 
 impl Behavior for MoveTo {
-    fn tick(&mut self, ctx: &mut Context) -> State {
+    // TODO: use crabe_navigation
+    fn tick(&mut self, ctx: &mut Context) -> Status {
         let (state, order) = self.compute(ctx);
-
-        ctx.commit(&self.movement, order);
+        let velocity = RobotVelocity {
+            linear: Vector2::new(order.x, order.y),
+            angular: order.z,
+        };
+        ctx.commit(&self.movement, velocity);
         state
     }
 }

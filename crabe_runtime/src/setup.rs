@@ -41,6 +41,7 @@ fn setup_pipeline(config: &Config, tasks: &mut TaskQueue, rt: &Runtime) -> Resul
     let behavior = behavior::setup(&config.common)?;
     Ok(Pipeline {
         world: World::new(WorldConfig {
+            keeper_id: config.keeper,
             team_color: config.common.team_color,
             change_side: config.change_side,
         }),
@@ -49,6 +50,7 @@ fn setup_pipeline(config: &Config, tasks: &mut TaskQueue, rt: &Runtime) -> Resul
         filter_chain,
         behavior,
         output_dispatcher,
+        annotations: Default::default(),
     })
 }
 

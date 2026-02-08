@@ -1,23 +1,24 @@
 use std::borrow::Cow;
-use crate::behaviors::{Behavior, Context, Node, State};
+use crate::behaviors::{Behavior, Context, Node, Status};
 
+#[derive(Debug)]
 pub struct Flow {
     index: usize,
     children: Vec<Node>,
     mode: Mode,
 }
 
-#[derive(Eq, PartialEq, Clone, Copy)]
+#[derive(Eq, PartialEq, Clone, Copy, Debug)]
 pub enum Mode {
     Sequencer,
     Selector
 }
 
 impl Mode {
-    fn short_circuit_state(&self) -> State {
+    fn short_circuit_state(&self) -> Status {
         match self {
-            Mode::Sequencer => State::Failure,
-            Mode::Selector => State::Success,
+            Mode::Sequencer => Status::Failure,
+            Mode::Selector => Status::Success,
         }
     }
 }
@@ -49,12 +50,12 @@ impl Flow {
 }
 
 impl Behavior for Flow {
-    fn tick(&mut self, ctx: &mut Context) -> State {
+    fn tick(&mut self, ctx: &mut Context) -> Status {
         while self.index < self.children.len() {
             let child_state = self.children[self.index].tick(ctx);
 
             match child_state {
-                State::Running => return State::Running,
+                Status::Running => return Status::Running,
                 s if s == self.mode.short_circuit_state() => {
                     self.reset();
                     return s;
@@ -66,9 +67,9 @@ impl Behavior for Flow {
         self.reset();
 
         match self.mode.short_circuit_state() {
-            State::Failure => State::Success,
-            State::Success => State::Failure,
-            _ => State::Success,
+            Status::Failure => Status::Success,
+            Status::Success => Status::Failure,
+            _ => Status::Success,
         }
     }
 }

@@ -5,6 +5,7 @@ pub const BUFFER_SIZE: usize = 4096;
 
 use std::fmt::Display;
 use std::io;
+use std::io::ErrorKind;
 use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4, UdpSocket};
 use socket2::{Domain, Protocol, Socket, Type};
 use crabe_framework::runnable::ThreadError;
@@ -41,6 +42,30 @@ impl Into<ThreadError> for EndpointError {
 
 impl EndpointError {
     fn is_fatal(&self) -> bool {
-        matches!(self, EndpointError::IO(_)) || matches!(self, EndpointError::ChannelClosed)
+        match self {
+            EndpointError::IO(e) => {
+                match e.kind() {
+                    ErrorKind::ConnectionRefused |
+                    ErrorKind::WouldBlock |
+                    ErrorKind::TimedOut |
+                    ErrorKind::AddrNotAvailable => {
+                        // recoverable
+                        false
+                    }
+                    ErrorKind::PermissionDenied |
+                    ErrorKind::AddrInUse |
+                    ErrorKind::InvalidInput |
+                    ErrorKind::NotConnected => {
+                        // fatal
+                        true
+                    }
+                    _ => {
+                        // treat unknown errors as fatal by default
+                        true
+                    }
+                }
+            }
+            _ => false
+        }
     }
 }

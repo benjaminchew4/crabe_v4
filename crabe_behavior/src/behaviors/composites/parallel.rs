@@ -1,11 +1,12 @@
-use crate::behaviors::{Behavior, Context, Node, State};
+use crate::behaviors::{Behavior, Context, Node, Status};
 
+#[derive(Debug)]
 pub struct Parallel {
     children: Vec<Node>,
     policy: FinishPolicy
 }
 
-#[derive(Copy, Clone, Eq, PartialEq)]
+#[derive(Copy, Clone, Eq, PartialEq, Debug)]
 pub enum FinishPolicy {
     AnySuccess,
     AnyFailure,
@@ -31,20 +32,20 @@ impl Parallel {
 }
 
 impl Behavior for Parallel {
-    fn tick(&mut self, ctx: &mut Context) -> State {
+    fn tick(&mut self, ctx: &mut Context) -> Status {
         let mut has_failed = false;
         let mut is_running = false;
         for child in &mut self.children {
             match child.tick(ctx) {
-                State::Running => is_running = true,
-                State::Success => {
+                Status::Running => is_running = true,
+                Status::Success => {
                     if self.policy == FinishPolicy::AnySuccess {
-                        return State::Success;
+                        return Status::Success;
                     }
                 },
-                State::Failure => {
+                Status::Failure => {
                     if self.policy == FinishPolicy::AnyFailure {
-                        return State::Failure
+                        return Status::Failure
                     }
 
                     has_failed = true;
@@ -53,11 +54,11 @@ impl Behavior for Parallel {
         }
 
         if is_running {
-            State::Running
+            Status::Running
         } else if has_failed {
-            State::Failure
+            Status::Failure
         } else {
-            State::Success
+            Status::Success
         }
     }
 }

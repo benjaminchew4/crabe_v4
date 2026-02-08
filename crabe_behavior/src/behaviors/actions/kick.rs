@@ -1,9 +1,11 @@
 use std::time::Duration;
 use crabe_framework::data::output::{CommandPatch, Kick};
-use crate::behaviors::{Behavior, Context, State};
+use crate::behaviors::{Behavior, Context, Status};
 use crate::behaviors::blackboard::{ActionIntent, IntentWriter, OutputPort};
 
 const CHARGE_DURATION: Duration = Duration::from_millis(200); // TODO
+
+#[derive(Debug)]
 pub struct KickAction {
     kick: Kick,
     kick_out: IntentWriter<Option<ActionIntent>>
@@ -19,9 +21,9 @@ impl KickAction {
 }
 
 impl Behavior for KickAction {
-    fn tick(&mut self, ctx: &mut Context) -> State {
+    fn tick(&mut self, ctx: &mut Context) -> Status {
         ctx.commit(&self.kick_out,
                 Some(ActionIntent::Kick(self.kick)));
-        State::Success
+        Status::Success
     }
 }

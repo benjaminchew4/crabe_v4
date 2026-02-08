@@ -1,28 +1,30 @@
+use crabe_framework::data::world::Pose;
 use crabe_math::vectors;
-use crate::behaviors::{Behavior, Context, State};
+use crate::behaviors::{Behavior, Context, Status};
 
 use crate::{require};
-use crate::behaviors::blackboard::{OutputPort, Target};
+use crate::behaviors::blackboard::{OutputPort};
 
+#[derive(Debug)]
 pub struct ComputeBallTarget {
-    target: OutputPort<Target>
+    target: OutputPort<Pose>
 }
 
 impl ComputeBallTarget {
-    pub fn new(target: OutputPort<Target>) -> Self {
+    pub fn new(target: OutputPort<Pose>) -> Self {
         Self { target }
     }
 }
 
 impl Behavior for ComputeBallTarget {
-    fn tick(&mut self, ctx: &mut Context) -> State {
+    fn tick(&mut self, ctx: &mut Context) -> Status {
         let ball = require!(&ctx.world().ball);
         let robot = require!(ctx.robot());
         let ball_pos = ball.position_2d();
-        ctx.set(&self.target, Target::new(
+        ctx.set(&self.target, Pose::new(
             ball_pos,
             vectors::angle_to_point(robot.position(), ball_pos)
         ));
-        State::Success
+        Status::Success
     }
 }

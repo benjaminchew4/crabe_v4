@@ -278,7 +278,7 @@ macro_rules! require {
     ($expr:expr) => {
         match $expr {
             Some(value) => value,
-            None => return $crate::behaviors::State::Failure,
+            None => return $crate::behaviors::Status::Failure,
         }
     };
     ($expr:expr, $failure_state:expr) => {

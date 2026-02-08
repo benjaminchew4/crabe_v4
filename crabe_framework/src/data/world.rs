@@ -46,6 +46,7 @@ pub struct World {
     pub team_color: TeamColor,
     #[serde(skip)]
     pub timestamp: Instant,
+    pub keeper_id: u8,
 }
 
 #[serde_as]
@@ -71,6 +72,7 @@ pub struct WorldSnapshot {
 pub struct WorldConfig {
     pub team_color: TeamColor,
     pub change_side: bool,
+    pub keeper_id: u8,
 }
 
 impl World {
@@ -82,6 +84,7 @@ impl World {
             allies_bot: Default::default(),
             enemies_bot: Default::default(),
             ball: None,
+            keeper_id: cfg.keeper_id,
             team_color: cfg.team_color,
             timestamp: Instant::now(), // TODO: don't forget to update
         }

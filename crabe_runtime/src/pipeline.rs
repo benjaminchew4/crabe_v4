@@ -1,6 +1,7 @@
 use tracing::info;
 use crabe_behavior::engine::BehaviorEngine;
 use crabe_filter::{Filter, FilterChain};
+use crabe_framework::data::annotation::AnnotationStore;
 use crabe_framework::data::output::OutputBatch;
 use crabe_framework::data::world::World;
 use crabe_fusion::Fusion;
@@ -15,6 +16,7 @@ pub struct Pipeline {
     pub filter_chain: FilterChain,
     pub behavior: BehaviorEngine,
     pub output_dispatcher: OutputDispatcher,
+    pub annotations: AnnotationStore
 }
 
 impl Pipeline {
@@ -24,7 +26,7 @@ impl Pipeline {
         //info!("fusion: {:?}", fusion);
         self.filter_chain.apply(&mut self.world, &fusion);
         //info!("world: {:?}", self.world);
-        let commands = self.behavior.decide(&self.world);
+        let commands = self.behavior.decide(&self.world, &mut self.annotations);
         let output = OutputBatch {
             world_snapshot: self.world.snapshot(),
             commands
