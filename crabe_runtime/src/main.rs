@@ -13,6 +13,7 @@ use crate::task::TaskQueue;
 use figment::{Figment, providers::{Format, Toml, Env}};
 use figment::value::Value;
 use tokio::runtime;
+use tracing::info;
 use tracing_subscriber::FmtSubscriber;
 use crabe_behavior::behaviors::composites::flow::Mode;
 use crabe_framework::runnable::{CancellationToken, Runnable};
@@ -45,8 +46,15 @@ fn main() {
     let mut control_loop = setup_control_loop(&config, &mut tasks, &runtime)
         .expect("Error setting up control loop");
     let handle = start_tasks(tasks, runtime, cancel.child_token());
-    control_loop.run(cancel.child_token())
+    let cancel_control_loop = cancel.child_token();
+    ctrlc::set_handler(move || {
+        info!("Cancelled");
+        cancel.cancel();
+    }).expect("Error setting Ctrl-C handler");
+    control_loop.run(cancel_control_loop)
         .expect("Control loop failed");
     handle.join()
         .expect("Error joining task thread");
+
+
 }
