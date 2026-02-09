@@ -1,10 +1,10 @@
 mod robot;
 
+pub use self::robot::{
+    AllyInfo, EnemyInfo, Pose, Robot, RobotAcceleration, RobotKinematics, RobotMap, RobotVelocity,
+};
 use std::collections::HashMap;
 use std::time::Instant;
-pub use self::robot::{
-    AllyInfo, EnemyInfo, Pose, Robot, RobotKinematics, RobotAcceleration, RobotMap, RobotVelocity,
-};
 
 use serde_with::serde_as;
 
@@ -96,7 +96,7 @@ impl World {
         self.ball = snapshot.ball;
         // TODO
     }
-    
+
     pub fn snapshot(&self) -> WorldSnapshot {
         WorldSnapshot {
             allies_bot: self.allies_bot.clone(),

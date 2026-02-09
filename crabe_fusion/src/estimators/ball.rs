@@ -1,28 +1,27 @@
-use crabe_framework::data::input::vision::VisionBall;
-use crabe_framework::data::world::{Ball};
 use crate::BallFrameView;
 use crate::estimators::Estimator;
+use crabe_framework::data::input::vision::VisionBall;
+use crabe_framework::data::world::Ball;
 
 #[derive(Debug)]
 pub struct SimpleBallEstimator {
-    latest_vision: Option<VisionBall>
+    latest_vision: Option<VisionBall>,
 }
 
 impl SimpleBallEstimator {
     pub fn new() -> Self {
         Self {
-            latest_vision: None
+            latest_vision: None,
         }
     }
 }
 
 impl<'a> Estimator<Option<Ball>, BallObservation<'a>> for SimpleBallEstimator {
     fn update(&mut self, observation: BallObservation<'a>) {
-        match observation { 
+        match observation {
             BallObservation::Vision(vision) => {
                 self.latest_vision = Some(vision.data.clone());
             }
-            
         }
         // TODO
     }
@@ -38,8 +37,8 @@ impl<'a> Estimator<Option<Ball>, BallObservation<'a>> for SimpleBallEstimator {
                 last_touch: None, // TODO -> separate
             }
         })
-        
-         // TODO
+
+        // TODO
     }
 }
 

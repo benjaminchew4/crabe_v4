@@ -1,7 +1,7 @@
-use std::time::Duration;
-use serde::{Serialize, Serializer};
-use serde::ser::SerializeStruct;
 use crate::data::referee::Stage;
+use serde::ser::SerializeStruct;
+use serde::{Serialize, Serializer};
+use std::time::Duration;
 
 #[derive(Clone, Debug)]
 pub struct StageInfo {
@@ -14,13 +14,13 @@ pub struct StageInfo {
 impl Serialize for StageInfo {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
-        S: Serializer
+        S: Serializer,
     {
         let mut ser = serializer.serialize_struct("StageInfo", 2)?;
         ser.serialize_field("stage", &self.stage)?;
         let seconds = match &self.time_left {
-            None => { 0 }
-            Some(time) => { time.as_secs() }
+            None => 0,
+            Some(time) => time.as_secs(),
         };
         ser.serialize_field("time_left_secs", &seconds)?;
         ser.end()

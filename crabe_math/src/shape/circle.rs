@@ -23,10 +23,10 @@ impl Circle {
     ///     
     /// # Arguments
     /// point : position x and y on orthonormal
-    /// 
+    ///
     /// # Returns
     /// True if the point is in the circle, False otherwise
-    /// 
+    ///
     /// # Example
     /// ```
     /// use nalgebra::Point2;

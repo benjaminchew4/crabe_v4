@@ -1,7 +1,9 @@
+use crabe_framework::runnable::{
+    AsyncRunnable, CancellationToken, DynAsyncRunnable, Runnable, ThreadError,
+};
 use std::thread;
 use tokio::runtime::Runtime;
 use tokio::task::{JoinError, JoinHandle};
-use crabe_framework::runnable::{DynAsyncRunnable, CancellationToken, Runnable, ThreadError, AsyncRunnable};
 
 pub struct TaskQueue {
     pub pending: Vec<Box<DynAsyncRunnable<'static>>>,
@@ -9,7 +11,9 @@ pub struct TaskQueue {
 
 impl TaskQueue {
     pub fn new() -> Self {
-        Self { pending: Vec::new() }
+        Self {
+            pending: Vec::new(),
+        }
     }
 
     pub fn add_task(&mut self, task: impl AsyncRunnable + 'static) {
@@ -26,12 +30,17 @@ pub struct RunningTasks {
 }
 
 impl RunningTasks {
-    pub fn start_all(rt: &Runtime, tasks: Vec<Box<DynAsyncRunnable<'static>>>, cancel: CancellationToken) -> RunningTasks {
+    pub fn start_all(
+        rt: &Runtime,
+        tasks: Vec<Box<DynAsyncRunnable<'static>>>,
+        cancel: CancellationToken,
+    ) -> RunningTasks {
         Self {
-            handles: tasks.into_iter()
+            handles: tasks
+                .into_iter()
                 .map(|mut t| {
                     let cancel = cancel.clone(); // clone for this thread
-                    rt.spawn(async move {t.run(cancel).await})// move into closure
+                    rt.spawn(async move { t.run(cancel).await }) // move into closure
                 })
                 .collect(),
         }

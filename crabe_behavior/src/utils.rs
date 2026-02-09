@@ -1,20 +1,19 @@
-use nalgebra::Isometry2;
 use crabe_framework::data::world::{Pose, Robot};
 use crabe_math::geometry::frame;
+use nalgebra::Isometry2;
 
 pub fn pose_to_frame(pose: &Pose) -> Isometry2<f64> {
-    frame(
-        pose.position.x,
-        pose.position.y,
-        pose.orientation,
-    )
+    frame(pose.position.x, pose.position.y, pose.orientation)
 }
 
 use std::f64::consts::PI;
 
-use crabe_math::{shape::{Circle, Line}, vectors::rotate_vector};
+use crabe_framework::data::world::World;
+use crabe_math::{
+    shape::{Circle, Line},
+    vectors::rotate_vector,
+};
 use nalgebra::Point2;
-use crabe_framework::data::world::{World};
 
 /// Get the closest bot to a point.
 ///
@@ -30,9 +29,7 @@ use crabe_framework::data::world::{World};
 /// world.allies_bot.values().collect()
 pub fn closest_bot_to_point<T>(bots: Vec<&Robot<T>>, point: Point2<f64>) -> Option<&Robot<T>> {
     bots.into_iter()
-        .min_by(|robot1, robot2| {
-            robot1.distance(&point).total_cmp(&robot2.distance(&point))
-        })
+        .min_by(|robot1, robot2| robot1.distance(&point).total_cmp(&robot2.distance(&point)))
 }
 
 /// Get a list of the closest to the farthest bots to a point
@@ -59,7 +56,10 @@ pub fn closest_bots_to_point<T>(bots: Vec<&Robot<T>>, point: Point2<f64>) -> Vec
 
     robots_with_distances.sort_by(|(d1, _), (d2, _)| d1.total_cmp(d2));
 
-    robots_with_distances.into_iter().map(|(_, robot)| robot).collect()
+    robots_with_distances
+        .into_iter()
+        .map(|(_, robot)| robot)
+        .collect()
 }
 
 pub fn robots_to_circles<T>(world: &World, robots: Vec<&Robot<T>>) -> Vec<Circle> {
@@ -78,38 +78,45 @@ pub fn robots_to_circles<T>(world: &World, robots: Vec<&Robot<T>>) -> Vec<Circle
 ///
 /// # Returns
 /// The object in the trajectory if there is one, None otherwise.
-pub fn object_in_bot_trajectory(world: &World, id: u8, target: Point2<f64>, ball: bool, ally: bool, enemies: bool) -> Vec<Circle>{
+pub fn object_in_bot_trajectory(
+    world: &World,
+    id: u8,
+    target: Point2<f64>,
+    ball: bool,
+    ally: bool,
+    enemies: bool,
+) -> Vec<Circle> {
     let robot = match world.allies_bot.get(&id) {
         None => {
             return vec![];
         }
-        Some(robot) => {
-            robot
-        }
+        Some(robot) => robot,
     };
     let trajectory = Line::new(robot.position(), target);
     let mut objects = vec![];
-    if ball{
-        if let Some(ball) = &world.ball{
+    if ball {
+        if let Some(ball) = &world.ball {
             objects.push(Circle::new(ball.position_2d(), world.geometry.ball_radius));
         }
     }
-    if ally{
-        for (_, robot) in world.allies_bot.iter(){
-            if robot.id == id{
+    if ally {
+        for (_, robot) in world.allies_bot.iter() {
+            if robot.id == id {
                 continue;
             }
             objects.push(Circle::new(robot.position(), world.geometry.robot_radius));
         }
     }
-    if enemies{
-        for (_, robot) in world.enemies_bot.iter(){
+    if enemies {
+        for (_, robot) in world.enemies_bot.iter() {
             objects.push(Circle::new(robot.position(), world.geometry.robot_radius));
         }
     }
     let mut objects_in_trajectory = vec![];
-    for object in objects{
-        if trajectory.distance_to_point(&object.center) < world.geometry.robot_radius + object.radius{
+    for object in objects {
+        if trajectory.distance_to_point(&object.center)
+            < world.geometry.robot_radius + object.radius
+        {
             objects_in_trajectory.push(object);
         }
     }
@@ -125,23 +132,21 @@ pub fn object_in_bot_trajectory(world: &World, id: u8, target: Point2<f64>, ball
 ///
 /// # Returns
 /// True if the ball is in the trajectory, false otherwise.
-pub fn ball_in_trajectory(world: &World, id: u8, target: Point2<f64>) -> bool{
+pub fn ball_in_trajectory(world: &World, id: u8, target: Point2<f64>) -> bool {
     let robot = match world.allies_bot.get(&id) {
         None => {
             return false;
         }
-        Some(robot) => {
-            robot
-        }
+        Some(robot) => robot,
     };
     let trajectory = Line::new(robot.position(), target);
-    if let Some(ball) = &world.ball{
+    if let Some(ball) = &world.ball {
         let delta = 0.001;
-        return trajectory.distance_to_point(&ball.position_2d()) < world.geometry.robot_radius + world.geometry.ball_radius + delta;
+        return trajectory.distance_to_point(&ball.position_2d())
+            < world.geometry.robot_radius + world.geometry.ball_radius + delta;
     }
     false
 }
-
 
 const MARGIN_SHOOTING_WINDOW: f64 = 0.01;
 
@@ -154,15 +159,28 @@ const MARGIN_SHOOTING_WINDOW: f64 = 0.01;
 ///
 /// # Returns
 /// A `Line` representing the obstruct goal zone
-fn get_obstruct_goal_zone_from_enemy(shoot_start_position: &Point2<f64>, enemy_position: &Point2<f64>, world: &World) -> Option<Line> {
+fn get_obstruct_goal_zone_from_enemy(
+    shoot_start_position: &Point2<f64>,
+    enemy_position: &Point2<f64>,
+    world: &World,
+) -> Option<Line> {
     let start_pos_to_enemy = enemy_position - shoot_start_position;
-    let perp = rotate_vector(start_pos_to_enemy.normalize(), PI/2.) * (world.geometry.robot_radius + world.geometry.ball_radius + MARGIN_SHOOTING_WINDOW);
+    let perp = rotate_vector(start_pos_to_enemy.normalize(), PI / 2.)
+        * (world.geometry.robot_radius + world.geometry.ball_radius + MARGIN_SHOOTING_WINDOW);
     let ray_left_side = (enemy_position + perp) - shoot_start_position;
     let ray_right_side = (enemy_position - perp) - shoot_start_position;
-    let line_ray_left_side = Line::new(*shoot_start_position, shoot_start_position + ray_left_side * 1000.);
-    let line_ray_right_side = Line::new(*shoot_start_position, shoot_start_position + ray_right_side * 1000.);
-    let intersection_left = line_ray_left_side.intersection_segment_line(&world.geometry.enemy_goal.line);
-    let intersection_right = line_ray_right_side.intersection_segment_line(&world.geometry.enemy_goal.line);
+    let line_ray_left_side = Line::new(
+        *shoot_start_position,
+        shoot_start_position + ray_left_side * 1000.,
+    );
+    let line_ray_right_side = Line::new(
+        *shoot_start_position,
+        shoot_start_position + ray_right_side * 1000.,
+    );
+    let intersection_left =
+        line_ray_left_side.intersection_segment_line(&world.geometry.enemy_goal.line);
+    let intersection_right =
+        line_ray_right_side.intersection_segment_line(&world.geometry.enemy_goal.line);
     match (intersection_left, intersection_right) {
         (Ok(left), Ok(right)) => Some(Line::new(left, right)),
         (Ok(left), _) => Some(Line::new(left, world.geometry.enemy_goal.line.end)),
@@ -182,7 +200,9 @@ fn get_obstruct_goal_zone_from_enemy(shoot_start_position: &Point2<f64>, enemy_p
 pub fn get_open_shoot_window(shoot_start_position: &Point2<f64>, world: &World) -> Vec<Line> {
     let mut available_targets: Vec<Line> = vec![world.geometry.enemy_goal.line];
     for enemy in world.enemies_bot.values() {
-        if let Some(line) = get_obstruct_goal_zone_from_enemy(shoot_start_position, &enemy.position().xy(), world){
+        if let Some(line) =
+            get_obstruct_goal_zone_from_enemy(shoot_start_position, &enemy.position().xy(), world)
+        {
             let mut new_targets: Vec<Line> = vec![];
             for target_line in available_targets {
                 let targets = target_line.cut_off_segment(&line);
@@ -202,7 +222,10 @@ pub fn get_open_shoot_window(shoot_start_position: &Point2<f64>, world: &World) 
 ///
 /// # Returns
 /// The robot with the best shooting window
-pub fn get_best_shooting_window_bot<'a, T>(robots: &'a Vec<&Robot<T>>, world: &World) -> Option<&'a Robot<T>> {
+pub fn get_best_shooting_window_bot<'a, T>(
+    robots: &'a Vec<&Robot<T>>,
+    world: &World,
+) -> Option<&'a Robot<T>> {
     // grab allies in the enemy side
     let mut best_robot: Option<&Robot<T>> = None;
     let mut max_window_length = 0.;
@@ -246,8 +269,14 @@ pub fn filter_robots_in_ids<'a, T>(robots: Vec<&'a Robot<T>>, ids: &Vec<u8>) -> 
 ///
 /// # Returns
 /// A list of robots that are not in the ids list.
-pub fn filter_robots_not_in_ids<'a, T>(robots: Vec<&'a Robot<T>>, ids: &Vec<u8>) -> Vec<&'a Robot<T>> {
-    robots.into_iter().filter(|r| !ids.contains(&r.id)).collect()
+pub fn filter_robots_not_in_ids<'a, T>(
+    robots: Vec<&'a Robot<T>>,
+    ids: &Vec<u8>,
+) -> Vec<&'a Robot<T>> {
+    robots
+        .into_iter()
+        .filter(|r| !ids.contains(&r.id))
+        .collect()
 }
 
 /// Get the id of the enemy goalkeeper.
@@ -263,14 +292,13 @@ pub fn get_enemy_keeper_id(world: &World) -> u8 {
         enemy_infos.goalkeeper as u8
     } else if let Some(enemy_keeper) = closest_bot_to_point(
         world.enemies_bot.values().collect(),
-        world.geometry.enemy_goal.line.center()
+        world.geometry.enemy_goal.line.center(),
     ) {
         enemy_keeper.id
     } else {
         // There's no enemies on the field
         7
     }
-
 }
 
 #[macro_export]

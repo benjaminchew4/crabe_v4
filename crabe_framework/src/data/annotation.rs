@@ -56,20 +56,19 @@ impl AnnotationStore {
     }
 
     /// Add a line annotation to be displayed in the field viewer.
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `id`: A unique identifier for the annotation.
     /// * `line`: The line shape to be added as an annotation.
     pub fn add_line(&mut self, id: String, line: Line) {
         self.annotations.insert(id, Annotation::Line(line));
     }
 
-
     /// Add an arc annotation to be displayed in the field viewer.
-    /// 
+    ///
     /// # Arguments
-    /// 
+    ///
     /// * `id`: A unique identifier for the annotation.
     /// * `arc`: The arc shape to be added as an annotation.
     pub fn add_arc(&mut self, id: String, arc: Arc) {

@@ -1,8 +1,8 @@
-use std::net::Ipv4Addr;
-use std::str::FromStr;
 use clap::ValueEnum;
 use conf::{Conf, Deserialize, Serialize};
 use figment::Profile;
+use std::net::Ipv4Addr;
+use std::str::FromStr;
 
 #[derive(Conf, Serialize, Deserialize)]
 #[conf(serde)]
@@ -23,9 +23,9 @@ pub struct EndpointConfig {
 
 #[derive(Serialize, Deserialize, Clone, Copy)]
 pub enum RuntimeMode {
-    #[serde(alias="real")]
+    #[serde(alias = "real")]
     Real,
-    #[serde(alias="sim")]
+    #[serde(alias = "sim")]
     Simulator,
 }
 

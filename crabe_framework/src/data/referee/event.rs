@@ -1,11 +1,11 @@
-use std::time::Duration;
-use jiff::Timestamp;
 use crate::data::world::TeamColor;
 use crabe_protocol::protobuf::game_controller_packet;
 use crabe_protocol::protobuf::game_controller_packet::game_event::Type;
+use jiff::Timestamp;
 use nalgebra::Point2;
-use serde::{Serialize, Serializer};
 use serde::ser::SerializeStruct;
+use serde::{Serialize, Serializer};
+use std::time::Duration;
 
 /// Used by the referee to notify both teams
 /// of an event that occurred on the field.
@@ -275,7 +275,10 @@ pub struct KeeperHeldBall {
 }
 
 impl Serialize for KeeperHeldBall {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error> where S: Serializer {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
         let mut ser = serializer.serialize_struct("TeamColor", 3)?; //TODO: isn't the struct's name wrong ?
         ser.serialize_field("by_team", &self.by_team)?;
         ser.serialize_field("location", &self.location)?;
@@ -326,7 +329,10 @@ pub struct BotHeldBallDeliberately {
 }
 
 impl Serialize for BotHeldBallDeliberately {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error> where S: Serializer {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
         let mut ser = serializer.serialize_struct("BotHeldBallDeliberately", 4)?;
         ser.serialize_field("by_team", &self.by_team)?;
         ser.serialize_field("by_bot", &self.by_bot)?;
@@ -521,10 +527,13 @@ pub struct NoProgressInGame {
 }
 
 impl Serialize for NoProgressInGame {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error> where S: Serializer {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
         let mut ser = serializer.serialize_struct("NoProgressInGame", 2)?;
         ser.serialize_field("location", &self.location)?;
-        ser.serialize_field("time", &self.time.unwrap_or(Timestamp::constant(0,0)))?;
+        ser.serialize_field("time", &self.time.unwrap_or(Timestamp::constant(0, 0)))?;
         ser.end()
     }
 }

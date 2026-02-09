@@ -1,10 +1,10 @@
-use std::time::Instant;
+use crate::RobotFrameView;
+use crate::estimators::Estimator;
 use crabe_framework::data::input::vision::{VisionFrame, VisionRobot};
 use crabe_framework::data::output::CommandMap;
 use crabe_framework::data::world::{Pose, Robot, RobotKinematics, TeamColor};
+use std::time::Instant;
 use tracing::info;
-use crate::estimators::Estimator;
-use crate::RobotFrameView;
 
 //pub trait RobotEstimator = Estimator<RobotKinematics, RobotObservation>;
 
@@ -32,23 +32,22 @@ impl SimpleRobotEstimator {
 impl<'a> Estimator<RobotKinematics, RobotObservation<'a>> for SimpleRobotEstimator {
     fn update(&mut self, observation: RobotObservation) {
         match observation {
-            RobotObservation::Vision(robot) => {
-                self.latest_vision = Some(robot.data.clone())
-            }
-
+            RobotObservation::Vision(robot) => self.latest_vision = Some(robot.data.clone()),
         }
         // TODO
     }
 
     fn estimate(&self) -> RobotKinematics {
         RobotKinematics {
-            pose: self.latest_vision.as_ref().map(|v| {
-                Pose {
+            pose: self
+                .latest_vision
+                .as_ref()
+                .map(|v| Pose {
                     orientation: v.orientation,
                     position: v.position,
-                }
-            }).unwrap_or_default(),
-            velocity: Default::default(), // TODO
+                })
+                .unwrap_or_default(),
+            velocity: Default::default(),     // TODO
             acceleration: Default::default(), // TODO
         }
     }

@@ -1,14 +1,14 @@
-pub mod vision;
 pub mod simulator;
+pub mod vision;
 
 pub const BUFFER_SIZE: usize = 4096;
 
+use crabe_framework::runnable::ThreadError;
+use socket2::{Domain, Protocol, Socket, Type};
 use std::fmt::Display;
 use std::io;
 use std::io::ErrorKind;
 use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4, UdpSocket};
-use socket2::{Domain, Protocol, Socket, Type};
-use crabe_framework::runnable::ThreadError;
 
 #[derive(Debug)]
 pub enum EndpointError {
@@ -16,7 +16,7 @@ pub enum EndpointError {
     ChannelClosed,
     Timeout,
     Decode(prost::DecodeError),
-    Encode(prost::EncodeError)
+    Encode(prost::EncodeError),
 }
 
 impl From<io::Error> for EndpointError {
@@ -45,17 +45,17 @@ impl EndpointError {
         match self {
             EndpointError::IO(e) => {
                 match e.kind() {
-                    ErrorKind::ConnectionRefused |
-                    ErrorKind::WouldBlock |
-                    ErrorKind::TimedOut |
-                    ErrorKind::AddrNotAvailable => {
+                    ErrorKind::ConnectionRefused
+                    | ErrorKind::WouldBlock
+                    | ErrorKind::TimedOut
+                    | ErrorKind::AddrNotAvailable => {
                         // recoverable
                         false
                     }
-                    ErrorKind::PermissionDenied |
-                    ErrorKind::AddrInUse |
-                    ErrorKind::InvalidInput |
-                    ErrorKind::NotConnected => {
+                    ErrorKind::PermissionDenied
+                    | ErrorKind::AddrInUse
+                    | ErrorKind::InvalidInput
+                    | ErrorKind::NotConnected => {
                         // fatal
                         true
                     }
@@ -65,7 +65,7 @@ impl EndpointError {
                     }
                 }
             }
-            _ => false
+            _ => false,
         }
     }
 }

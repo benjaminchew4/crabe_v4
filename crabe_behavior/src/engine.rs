@@ -1,10 +1,10 @@
+use crate::behaviors::blackboard::{RobotIntentWriters, StateSlots};
+use crate::managers::Manager;
+use crate::strategies::Strategy;
+use crate::strategies::defense::goal_keeper::GoalKeeper;
 use crabe_framework::data::annotation::AnnotationStore;
 use crabe_framework::data::output::CommandMap;
 use crabe_framework::data::world::World;
-use crate::behaviors::blackboard::{RobotIntentWriters, StateSlots};
-use crate::managers::Manager;
-use crate::strategies::defense::goal_keeper::GoalKeeper;
-use crate::strategies::Strategy;
 
 #[derive(Debug)]
 pub struct BehaviorEngine {

@@ -1,10 +1,10 @@
-use std::borrow::Cow;
+use crate::behaviors::blackboard::{Blackboard, IntentWriter, RobotIntentWriters, StateSlots};
+use crate::behaviors::{Behavior, BehaviorFrame, Context, Node, Status};
+use crate::strategies::Strategy;
 use crabe_framework::data::annotation::AnnotationStore;
 use crabe_framework::data::output::{Command, CommandPatch};
 use crabe_framework::data::world::{Pose, World};
-use crate::behaviors::{Behavior, BehaviorFrame, Context, Node, Status};
-use crate::behaviors::blackboard::{Blackboard, IntentWriter, RobotIntentWriters, StateSlots};
-use crate::strategies::Strategy;
+use std::borrow::Cow;
 
 #[derive(Debug)]
 pub struct Executor {
@@ -25,14 +25,14 @@ impl Executor {
         Self {
             blackboard: Default::default(),
             cached_root: strategy.build_tree(&state_slots, &intent_writers),
-            strategy
+            strategy,
         }
     }
-    
+
     pub fn strategy(&self) -> &Box<dyn Strategy> {
         &self.strategy
     }
-    
+
     pub fn tick(&mut self, environment: &mut Environment, robot_id: u8) -> BehaviorFrame {
         let mut context = Context {
             robot_id: &robot_id,
@@ -44,9 +44,6 @@ impl Executor {
         let state = self.cached_root.tick(&mut context);
         let command = (&self.blackboard.intents).into();
         self.blackboard.intents.reset();
-        BehaviorFrame {
-            command,
-            state,
-        }
+        BehaviorFrame { command, state }
     }
 }

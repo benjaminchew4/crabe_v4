@@ -1,7 +1,7 @@
-use crabe_framework::data::fusion::{FusionSnapshot};
+use crate::Filter;
+use crabe_framework::data::fusion::FusionSnapshot;
 use crabe_framework::data::world::World;
 use log::info;
-use crate::Filter;
 
 #[derive(Debug)]
 pub struct KinematicsFilter;

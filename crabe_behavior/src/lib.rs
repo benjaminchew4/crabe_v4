@@ -1,11 +1,11 @@
-mod utils;
-pub mod managers;
-pub mod engine;
-pub mod behaviors;
-pub mod strategies;
 pub mod assignment;
+pub mod behaviors;
+pub mod engine;
 pub mod formations;
+pub mod managers;
 pub mod plays;
+pub mod strategies;
+mod utils;
 
 pub enum Role {
     Attacker,
@@ -14,6 +14,4 @@ pub enum Role {
     Keeper,
 }
 
-pub enum Goal {
-
-}
+pub enum Goal {}

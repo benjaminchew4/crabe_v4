@@ -1,26 +1,26 @@
 pub mod actions;
+pub mod blackboard;
 pub mod composites;
 pub mod conditions;
 pub mod executor;
-pub mod blackboard;
 
-use std::borrow::Cow;
-use std::fmt::Debug;
-use std::time::Instant;
-use nalgebra::Point2;
-use crabe_framework::data::annotation::{Annotation, AnnotationStore};
-use crabe_framework::data::output::{Command, CommandPatch};
-use crabe_framework::data::world::{AllyInfo, Robot, World};
 use crate::behaviors::blackboard::{Blackboard, InputPort, IntentWriter, OutputPort, RobotIntent};
 use crate::behaviors::composites::flow::Flow;
 use crate::behaviors::composites::parallel::Parallel;
 use crate::behaviors::conditions::Condition;
+use crabe_framework::data::annotation::{Annotation, AnnotationStore};
+use crabe_framework::data::output::{Command, CommandPatch};
+use crabe_framework::data::world::{AllyInfo, Robot, World};
+use nalgebra::Point2;
+use std::borrow::Cow;
+use std::fmt::Debug;
+use std::time::Instant;
 
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub enum Status {
     Running,
     Failure,
-    Success
+    Success,
 }
 
 pub struct Context<'a> {
@@ -29,7 +29,6 @@ pub struct Context<'a> {
     pub annotations: &'a mut AnnotationStore,
     blackboard: &'a mut Blackboard,
 }
-
 
 pub struct BehaviorFrame {
     pub command: Command,
@@ -69,7 +68,6 @@ pub struct Output {
     pub annotations: Vec<Annotation>,
 }
 
-
 pub trait Behavior: Send + Debug {
     fn name(&self) -> &'static str {
         "Unnamed"
@@ -101,7 +99,7 @@ impl Behavior for Node {
             Node::Parallel(parallel) => parallel.tick(ctx),
             Node::Flow(sequencer) => sequencer.tick(ctx),
             Node::Action(leaf) => leaf.tick(ctx),
-            Node::Condition(condition) => condition.tick(ctx)
+            Node::Condition(condition) => condition.tick(ctx),
         }
     }
 }

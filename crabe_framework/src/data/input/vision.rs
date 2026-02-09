@@ -1,7 +1,7 @@
-use std::collections::HashMap;
+use crabe_math::shape::{Arc, Line};
 use jiff::Timestamp;
 use nalgebra::{Point2, Point3};
-use crabe_math::shape::{Arc, Line};
+use std::collections::HashMap;
 
 #[derive(Clone, Debug, Default)]
 pub struct VisionFrameInfo {

@@ -1,16 +1,16 @@
-use std::collections::HashMap;
-use bimap::{BiHashMap};
-use tracing::warn;
+use crate::assignment::StrategyAssigner;
+use crate::behaviors::blackboard::{RobotIntentWriters, StateSlots};
+use crate::behaviors::executor::{Environment, Executor};
+use crate::behaviors::{BehaviorFrame, Context, Node};
+use crate::managers::Manager;
+use crate::plays::attack::Attack;
+use crate::plays::{Play, PlayStrategies};
+use bimap::BiHashMap;
 use crabe_framework::data::annotation::AnnotationStore;
 use crabe_framework::data::output::{CommandMap, CommandPatch};
 use crabe_framework::data::world::World;
-use crate::assignment::StrategyAssigner;
-use crate::behaviors::blackboard::{RobotIntentWriters, StateSlots};
-use crate::behaviors::{BehaviorFrame, Context, Node};
-use crate::behaviors::executor::{Environment, Executor};
-use crate::managers::Manager;
-use crate::plays::{Play, PlayStrategies};
-use crate::plays::attack::Attack;
+use std::collections::HashMap;
+use tracing::warn;
 
 #[derive(Debug)]
 pub struct SimpleManager<A> {
@@ -29,12 +29,21 @@ pub struct ExecutorStore {
 
 impl ExecutorStore {
     pub fn update(&mut self, play_strategies: PlayStrategies) {
-        self.outfield = HashMap::from_iter(play_strategies.outfield.into_iter().map(|s|
-        Executor::new(s)).enumerate());
+        self.outfield = HashMap::from_iter(
+            play_strategies
+                .outfield
+                .into_iter()
+                .map(|s| Executor::new(s))
+                .enumerate(),
+        );
         self.keeper = Some(Executor::new(play_strategies.keeper));
     }
 
-    pub fn tick(&mut self, assigned: &BiHashMap<u8, usize>, environment: &mut Environment) -> HashMap<u8, BehaviorFrame> {
+    pub fn tick(
+        &mut self,
+        assigned: &BiHashMap<u8, usize>,
+        environment: &mut Environment,
+    ) -> HashMap<u8, BehaviorFrame> {
         let keeper_id = environment.world.keeper_id;
         let mut frames: HashMap<u8, BehaviorFrame> = self
             .outfield
@@ -46,13 +55,11 @@ impl ExecutorStore {
                     warn!("Robot {} not assigned", strategy_id);
                     None
                 }
-            }).collect();
+            })
+            .collect();
 
         if let Some(keeper) = &mut self.keeper {
-            frames.insert(
-                keeper_id,
-                keeper.tick(environment, keeper_id),
-            );
+            frames.insert(keeper_id, keeper.tick(environment, keeper_id));
         }
 
         frames
@@ -87,17 +94,16 @@ impl<A: StrategyAssigner> Manager for SimpleManager<A> {
             self.should_update = false;
         }
 
-        self.assigned = self.strategy_assigner.assign_strategies(self.executors.outfield.iter().map(
-            |(id, e)| (*id, e.strategy())
-        ), world);
-        let mut environment = Environment {
+        self.assigned = self.strategy_assigner.assign_strategies(
+            self.executors
+                .outfield
+                .iter()
+                .map(|(id, e)| (*id, e.strategy())),
             world,
-            annotations,
-        };
+        );
+        let mut environment = Environment { world, annotations };
         let frames = self.executors.tick(&self.assigned, &mut environment);
 
-        frames.iter().map(
-            |(id, f)| (*id, f.command)
-        ).collect()
+        frames.iter().map(|(id, f)| (*id, f.command)).collect()
     }
 }
