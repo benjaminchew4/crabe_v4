@@ -1,19 +1,16 @@
-use std::fmt::Debug;
-use crate::behaviors::{Behavior, Context, Status};
 use crate::behaviors::blackboard::OutputPort;
+use crate::behaviors::{Behavior, Context, Status};
+use std::fmt::Debug;
 
 #[derive(Debug)]
 pub struct WriteConst<T: Debug> {
     value: T,
-    output_port: OutputPort<T>
+    output_port: OutputPort<T>,
 }
 
-impl <T: Clone + Debug + Send> WriteConst<T> {
+impl<T: Clone + Debug + Send> WriteConst<T> {
     pub fn new(value: T, output_port: OutputPort<T>) -> Self {
-        Self {
-            value,
-            output_port
-        }
+        Self { value, output_port }
     }
 }
 

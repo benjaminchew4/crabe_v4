@@ -1,18 +1,18 @@
 use crate::behaviors::actions::charge::ChargeAction;
 use crate::behaviors::actions::kick::KickAction;
 use crate::behaviors::actions::move_to::MoveTo;
-use crate::behaviors::{action, cond, par, sel, seq, Node};
+use crate::behaviors::actions::target::ball::ComputeBallTarget;
+use crate::behaviors::blackboard::RobotIntentWriters;
+use crate::behaviors::blackboard::{InputPort, OutputPort, StateSlots};
+use crate::behaviors::{Node, action, cond, par, sel, seq};
 use crate::strategies::Strategy;
 use crate::strategies::defense::goal_keeper::clamp_target::ClampGoalKeepingTarget;
 use crate::strategies::defense::goal_keeper::compute_target::ComputeGoalKeepingTarget;
 use crabe_framework::data::output::Kick;
 use crabe_framework::data::world::{AllyInfo, Ball, EnemyInfo, Robot, World};
-use crabe_math::vectors::vector_from_angle;
 use crabe_math::shape::Line;
+use crabe_math::vectors::vector_from_angle;
 use nalgebra::Point2;
-use crate::behaviors::actions::target::ball::ComputeBallTarget;
-use crate::behaviors::blackboard::RobotIntentWriters;
-use crate::behaviors::blackboard::{InputPort, OutputPort, StateSlots};
 mod clamp_target;
 mod compute_target;
 
@@ -34,14 +34,17 @@ impl Strategy for GoalKeeper {
 
     fn build_tree(&self, state: &StateSlots, intents: &RobotIntentWriters) -> Node {
         let charge_and_move_to_ball = par(vec![
-            action(ChargeAction::new(intents.charge)),  // charges kicker simultaneously
-            action(MoveTo::new(state.target.input(), intents.movement))
+            action(ChargeAction::new(intents.charge)), // charges kicker simultaneously
+            action(MoveTo::new(state.target.input(), intents.movement)),
         ]);
 
         let clear_ball = seq(vec![
             cond("BallInPenalty", |ctx| {
                 ctx.world().ball.as_ref().map_or(false, |b| {
-                    ctx.world().geometry.ally_penalty.is_inside(&b.position_2d())
+                    ctx.world()
+                        .geometry
+                        .ally_penalty
+                        .is_inside(&b.position_2d())
                 })
             }),
             cond("BallIsSlow", |ctx| {
@@ -53,15 +56,14 @@ impl Strategy for GoalKeeper {
             action(ComputeBallTarget::new(state.target.output())),
             charge_and_move_to_ball,
             action(KickAction::new(
-                intents.action, Kick::ChipKick { power: 4.0 })),
+                intents.action,
+                Kick::ChipKick { power: 4.0 },
+            )),
         ]);
 
         let normal_goalkeeping = seq(vec![
             action(ComputeGoalKeepingTarget::new(state.target.output())),
-            action(MoveTo::new(
-                state.target.input(),
-                intents.movement)
-            )
+            action(MoveTo::new(state.target.input(), intents.movement)),
         ]);
 
         sel(vec![clear_ball, normal_goalkeeping])

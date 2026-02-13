@@ -1,5 +1,8 @@
 mod robot;
 
+pub use self::robot::{
+    AllyInfo, EnemyInfo, Pose, Robot, RobotAcceleration, RobotKinematics, RobotMap, RobotVelocity,
+};
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 pub use self::robot::{

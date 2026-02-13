@@ -1,9 +1,9 @@
 pub mod attack;
 pub mod prepare_kickoff;
 
-use std::fmt::Debug;
-use crabe_framework::data::world::World;
 use crate::strategies::Strategy;
+use crabe_framework::data::world::World;
+use std::fmt::Debug;
 
 pub trait Play: Debug + Send {
     fn generate_strategies(&self, world: &World) -> PlayStrategies;

@@ -1,22 +1,18 @@
 // Original author: Benjamin CHEW
 
-use std::time::Duration;
-use jiff::civil::Time;
-use jiff::Timestamp;
 use crate::data::world::TeamColor;
 use event::GameEvent;
+use jiff::civil::Time;
+use jiff::Timestamp;
 use nalgebra::Point2;
 use serde::Serialize;
+use std::time::Duration;
 
 pub mod event;
 pub mod referee_orders;
 
 /// MatchType is a meta information about the current match for easier log processing.
-#[derive(
-    Clone,
-    Copy,
-    Debug
-)]
+#[derive(Clone, Copy, Debug)]
 #[repr(i32)]
 pub enum MatchType {
     /// Not set

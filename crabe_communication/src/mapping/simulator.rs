@@ -1,5 +1,7 @@
 use crabe_framework::data::output::{Command, Kick};
-use crabe_protocol::protobuf::simulation_packet::{robot_move_command, MoveLocalVelocity, RobotCommand, RobotControl, RobotMoveCommand};
+use crabe_protocol::protobuf::simulation_packet::{
+    MoveLocalVelocity, RobotCommand, RobotControl, RobotMoveCommand, robot_move_command,
+};
 
 pub fn map_command(id: u8, command: Command) -> RobotCommand {
     let (kick_speed, kick_angle) = match &command.kick {
@@ -25,8 +27,10 @@ pub fn map_command(id: u8, command: Command) -> RobotCommand {
     }
 }
 
-pub fn map_commands(commands: impl Iterator<Item=(u8, Command)>) -> RobotControl {
-     RobotControl {
-        robot_commands: commands.map(|(id, command)| map_command(id, command)).collect(),
+pub fn map_commands(commands: impl Iterator<Item = (u8, Command)>) -> RobotControl {
+    RobotControl {
+        robot_commands: commands
+            .map(|(id, command)| map_command(id, command))
+            .collect(),
     }
 }

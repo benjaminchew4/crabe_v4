@@ -1,62 +1,63 @@
 pub mod estimators;
 
-use std::collections::HashMap;
-use std::fmt;
-use std::fmt::Debug;
-use tracing::info;
+use crate::estimators::Estimator;
+use crate::estimators::ball::BallObservation;
+use crate::estimators::robot::{RobotObservation, SimpleRobotEstimator};
 use crabe_framework::data::fusion::{FusionSnapshot, KinematicsSnapshot};
 use crabe_framework::data::geometry::Geometry;
 use crabe_framework::data::input::InputSnapshot;
 use crabe_framework::data::input::vision::{VisionBall, VisionFrame, VisionFrameInfo, VisionRobot};
-use crabe_framework::data::world::{AllyInfo, Ball, EnemyInfo, Robot, RobotKinematics, RobotMap, TeamColor, TeamRole};
-use crate::estimators::ball::BallObservation;
-use crate::estimators::Estimator;
-use crate::estimators::robot::{RobotObservation, SimpleRobotEstimator};
-type RobotEstimator =
-Box<dyn for<'a> Estimator<RobotKinematics, RobotObservation<'a>> + Send>;
+use crabe_framework::data::world::{
+    AllyInfo, Ball, EnemyInfo, Robot, RobotKinematics, RobotMap, TeamColor, TeamRole,
+};
+use std::collections::HashMap;
+use std::fmt;
+use std::fmt::Debug;
+use tracing::info;
+type RobotEstimator = Box<dyn for<'a> Estimator<RobotKinematics, RobotObservation<'a>> + Send>;
 
-type BallEstimator =
-Box<dyn for<'a> Estimator<Option<Ball>, BallObservation<'a>> + Send>;
+type BallEstimator = Box<dyn for<'a> Estimator<Option<Ball>, BallObservation<'a>> + Send>;
 
 pub struct BallFrameView<'a> {
     frame_info: &'a VisionFrameInfo,
-    data: VisionBall
+    data: VisionBall,
 }
 
 #[derive(Debug)]
 pub struct RobotFrameView<'a> {
     frame_info: &'a VisionFrameInfo,
-    data: &'a VisionRobot
+    data: &'a VisionRobot,
 }
 
-fn iter_frame_balls<'a>(frames: impl IntoIterator<Item = &'a VisionFrame>) -> impl Iterator<Item = BallFrameView<'a>> {
-    frames
-        .into_iter()
-        .flat_map(|frame| {
-            frame.balls.iter().max_by(|b1, b2| b1.confidence.total_cmp(&b2.confidence))
-                .map(|ball| BallFrameView {
-                    frame_info: &frame.info,
-                    data: ball.clone(),
-                })
-
-        })
+fn iter_frame_balls<'a>(
+    frames: impl IntoIterator<Item = &'a VisionFrame>,
+) -> impl Iterator<Item = BallFrameView<'a>> {
+    frames.into_iter().flat_map(|frame| {
+        frame
+            .balls
+            .iter()
+            .max_by(|b1, b2| b1.confidence.total_cmp(&b2.confidence))
+            .map(|ball| BallFrameView {
+                frame_info: &frame.info,
+                data: ball.clone(),
+            })
+    })
 }
 
 fn iter_frame_robots<'a>(
     frames: impl IntoIterator<Item = &'a VisionFrame>,
-    team_color: TeamColor) -> impl Iterator<Item = RobotFrameView<'a>> {
-    frames
-        .into_iter()
-        .flat_map(move |frame| {
-            let robots = match team_color {
-                TeamColor::Blue => &frame.blue_robots,
-                TeamColor::Yellow => &frame.yellow_robots,
-            };
-            robots.iter().map(move |robot| RobotFrameView {
-                frame_info: &frame.info,
-                data: robot,
-            })
+    team_color: TeamColor,
+) -> impl Iterator<Item = RobotFrameView<'a>> {
+    frames.into_iter().flat_map(move |frame| {
+        let robots = match team_color {
+            TeamColor::Blue => &frame.blue_robots,
+            TeamColor::Yellow => &frame.yellow_robots,
+        };
+        robots.iter().map(move |robot| RobotFrameView {
+            frame_info: &frame.info,
+            data: robot,
         })
+    })
 }
 
 pub struct Fusion {
@@ -80,12 +81,11 @@ impl Debug for Fusion {
     }
 }
 
-
 impl Fusion {
     pub fn new(
         team_color: TeamColor,
         ball_estimator: BallEstimator,
-        new_ally:  impl Fn(u8) -> RobotEstimator + 'static + Send,
+        new_ally: impl Fn(u8) -> RobotEstimator + 'static + Send,
         new_enemy: impl Fn(u8) -> RobotEstimator + 'static + Send,
     ) -> Self {
         Self {
@@ -98,7 +98,6 @@ impl Fusion {
         }
     }
 
-
     pub fn tick(&mut self, input: InputSnapshot) -> FusionSnapshot {
         self.update_from_vision(&input.vision_frames);
 
@@ -110,8 +109,16 @@ impl Fusion {
 
     fn snapshot(&self) -> KinematicsSnapshot {
         KinematicsSnapshot {
-            allies: self.allies.iter().map(|(id, estimator) | (*id, estimator.estimate().clone())).collect(),
-            enemies: self.enemies.iter().map(|(id, estimator)| (*id, estimator.estimate().clone())).collect(),
+            allies: self
+                .allies
+                .iter()
+                .map(|(id, estimator)| (*id, estimator.estimate().clone()))
+                .collect(),
+            enemies: self
+                .enemies
+                .iter()
+                .map(|(id, estimator)| (*id, estimator.estimate().clone()))
+                .collect(),
             ball: self.ball.estimate(),
         }
     }
@@ -125,7 +132,6 @@ impl Fusion {
                 TeamRole::Allies => (&mut self.allies, &self.new_ally),
                 TeamRole::Enemies => (&mut self.enemies, &self.new_enemy),
             };
-
 
             for robot in iter_frame_robots(frames, team_color) {
                 let estimator = estimators

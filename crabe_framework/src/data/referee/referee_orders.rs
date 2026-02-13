@@ -1,8 +1,8 @@
-use nalgebra::Point2;
-use serde::Serialize;
 use crate::data::referee::event::GameEvent;
 use crate::data::referee::Referee;
 use crate::data::world::game_state::{GameState, HaltedState, StoppedState};
+use nalgebra::Point2;
+use serde::Serialize;
 
 /// Retains information sent by the game controller
 /// to both teams, about the current game state,
@@ -46,7 +46,7 @@ impl RefereeOrders {
             GameState::Running(_) => MAX_SPEED_RUNNING,
         }
     }
-    
+
     /// Get the minimum distance our robots have to stay away
     /// from the ball during a given state
     fn get_min_dist_from_ball_during(game_state: GameState) -> f64 {
@@ -59,7 +59,12 @@ impl RefereeOrders {
 
     /// Updates the struct with the new information provided
     /// Convenience function to avoid having to create/drop similar objects
-    pub fn update(&mut self, game_state: GameState, referee: &Referee, ball_ref_pos: Option<Point2<f64>>) {
+    pub fn update(
+        &mut self,
+        game_state: GameState,
+        referee: &Referee,
+        ball_ref_pos: Option<Point2<f64>>,
+    ) {
         self.state = game_state;
         self.speed_limit = Self::get_speed_limit_during(game_state);
         self.min_dist_from_ball = Self::get_min_dist_from_ball_during(game_state);
@@ -67,7 +72,7 @@ impl RefereeOrders {
         // it's either this or putting lifetimes onto structs (notably on the `World` struct)
         self.event = match referee.game_events.last() {
             None => None,
-            Some(ge_ref) => { Some(ge_ref.clone()) }
+            Some(ge_ref) => Some(ge_ref.clone()),
         };
 
         self.designated_position = ball_ref_pos;
@@ -83,6 +88,7 @@ impl Default for RefereeOrders {
             designated_position: None,
             // this way, we can see if our robots move directly
             // if robot behaviours are properly coded, this shouldn't pose a problem
-            state: GameState::Stopped(StoppedState::Stop),        }
+            state: GameState::Stopped(StoppedState::Stop),
+        }
     }
 }

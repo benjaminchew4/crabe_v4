@@ -29,7 +29,6 @@ pub enum HaltedState {
 #[derive(Serialize, Copy, Clone, Debug, Eq, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub enum StoppedState {
-    
     /// The team `TeamColor` is going to do their kickoff.
     /// dev note: we use this state directly after a goal is scored
     PrepareKickoff(TeamColor),
@@ -44,16 +43,16 @@ pub enum StoppedState {
     /// Generic stop command, issued when robots must slow down after
     /// a foul, for example. Can be issued manually
     Stop,
-    
+
     /// [Enriched]
     /// The ball left the field via a goal line, and will lead to
     /// a corner kick that will be performed by `TeamColor`
     PrepareCornerKick(TeamColor),
-    
+
     /// [Enriched]
     /// The ball left the field via a goal line, and will lead to
     /// a goal kick that will be performed by `TeamColor`
-    PrepareGoalKick(TeamColor)
+    PrepareGoalKick(TeamColor),
 }
 
 #[derive(Serialize, Copy, Clone, Debug, Eq, PartialEq)]
@@ -74,12 +73,12 @@ pub enum RunningState {
     /// Generic running command, when no special event has occurred.
     /// Can be issued manually
     Run,
-    
+
     /// [Enriched]
     /// The team `TeamColor` is performing a corner kick
     CornerKick(TeamColor),
-    
+
     /// [Enriched]
     /// The team `TeamColor` is performing a goal kick
-    GoalKick(TeamColor)
+    GoalKick(TeamColor),
 }

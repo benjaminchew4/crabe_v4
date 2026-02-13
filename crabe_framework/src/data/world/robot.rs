@@ -1,8 +1,8 @@
 use crabe_math::vectors::angle_to_point;
+use jiff::Timestamp;
 use nalgebra::{Point2, Vector2};
 use serde::Serialize;
 use std::collections::HashMap;
-use jiff::Timestamp;
 
 /// The `AllyInfo` struct represents the information related to allies in the game.
 #[derive(Serialize, Clone, Default, Debug)]
@@ -73,7 +73,9 @@ pub struct Robot<T> {
 }
 
 impl<T> Robot<T> {
-    pub fn pose(&self) -> &Pose { &self.kinematics.pose }
+    pub fn pose(&self) -> &Pose {
+        &self.kinematics.pose
+    }
     pub fn position(&self) -> Point2<f64> {
         self.kinematics.pose.position
     }

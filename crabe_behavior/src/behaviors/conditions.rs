@@ -1,5 +1,5 @@
-use std::fmt::{Debug, Formatter};
 use crate::behaviors::{Behavior, Context, Status};
+use std::fmt::{Debug, Formatter};
 
 pub struct Condition {
     name: &'static str,
@@ -12,15 +12,16 @@ impl Debug for Condition {
     }
 }
 
-impl Condition
-{
+impl Condition {
     pub fn new(name: &'static str, predicate: impl Fn(&Context) -> bool + Send + 'static) -> Self {
-        Self { name, predicate: Box::new(predicate) }
+        Self {
+            name,
+            predicate: Box::new(predicate),
+        }
     }
 }
 
-impl Behavior for Condition
-{
+impl Behavior for Condition {
     fn name(&self) -> &'static str {
         self.name
     }

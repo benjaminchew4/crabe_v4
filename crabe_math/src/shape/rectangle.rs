@@ -13,20 +13,22 @@ pub struct Rectangle {
     pub height: f64,
     /// The position of the rectangle's top-left corner.
     pub position: Point2<f64>,
-
 }
 
 impl Rectangle {
-
     pub fn new(width: f64, height: f64, position: Point2<f64>) -> Self {
-        Self { width, height, position }
+        Self {
+            width,
+            height,
+            position,
+        }
     }
 
     /// Return a boolean verifying if a point is in the rectangle
-    /// 
+    ///
     /// # Arguments
     /// point : position x and y on orthonormal
-    /// 
+    ///
     /// # Returns
     /// True if the point is in the rectangle, False otherwise
     ///  
@@ -48,5 +50,3 @@ impl Rectangle {
         x >= 0.0 && x <= self.width && y >= 0.0 && y <= self.height
     }
 }
-
-

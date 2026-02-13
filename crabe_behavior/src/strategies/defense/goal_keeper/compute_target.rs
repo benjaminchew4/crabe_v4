@@ -1,15 +1,17 @@
-use nalgebra::Point2;
+use crate::behaviors::blackboard::{InputPort, OutputPort};
+use crate::behaviors::{Behavior, Context, Status};
+use crate::require;
+use crate::strategies::defense::goal_keeper::{
+    follow_enemy_direction, follow_enemy_to_ball_trajectory, follow_velocity_trajectory,
+};
+use crate::utils::closest_bot_to_point;
 use crabe_framework::data::world::{Pose, Robot};
 use crabe_math::vectors;
-use crate::strategies::defense::goal_keeper::{follow_enemy_direction, follow_enemy_to_ball_trajectory, follow_velocity_trajectory};
-use crate::utils::closest_bot_to_point;
-use crate::require;
-use crate::behaviors::{Behavior, Context, Status};
-use crate::behaviors::blackboard::{InputPort, OutputPort};
+use nalgebra::Point2;
 
 #[derive(Debug)]
 pub struct ComputeGoalKeepingTarget {
-    target: OutputPort<Pose>
+    target: OutputPort<Pose>,
 }
 
 impl ComputeGoalKeepingTarget {
@@ -35,8 +37,12 @@ impl Behavior for ComputeGoalKeepingTarget {
             // Follow ball velocity
             if let Some(intersection) = follow_velocity_trajectory(ball, world) {
                 target_position = intersection;
-            } else if let Some(closest_enemy) = closest_bot_to_point(world.enemies_bot.values().collect(), ball_pos) {
-                if let Some(intersection) = follow_enemy_to_ball_trajectory(ball, world, closest_enemy) {
+            } else if let Some(closest_enemy) =
+                closest_bot_to_point(world.enemies_bot.values().collect(), ball_pos)
+            {
+                if let Some(intersection) =
+                    follow_enemy_to_ball_trajectory(ball, world, closest_enemy)
+                {
                     target_position = intersection;
                 } else if let Some(intersection) = follow_enemy_direction(world, closest_enemy) {
                     target_position = intersection;
@@ -49,12 +55,14 @@ impl Behavior for ComputeGoalKeepingTarget {
         }
 
         let robot_pos = robot.position();
-        ctx.set(&self.target, Pose {
-            position: target_position,
-            orientation: vectors::angle_to_point(robot_pos, orientation_target)
-        });
+        ctx.set(
+            &self.target,
+            Pose {
+                position: target_position,
+                orientation: vectors::angle_to_point(robot_pos, orientation_target),
+            },
+        );
 
         Status::Success
     }
 }
-

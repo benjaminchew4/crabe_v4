@@ -1,41 +1,39 @@
-use nalgebra::{Isometry2, Point2, Vector2, Vector3};
+use crate::behaviors::blackboard::{InputPort, IntentWriter, OutputPort};
+use crate::behaviors::{Behavior, Context, Node, Status, cond, seq};
+use crate::utils::pose_to_frame;
 use crabe_framework::data::output::CommandPatch;
 use crabe_framework::data::world::{AllyInfo, Pose, Robot, RobotVelocity};
 use crabe_math::angles::angle_difference;
 use crabe_math::geometry::{frame, frame_inv};
+use nalgebra::{Isometry2, Point2, Vector2, Vector3};
 use tracing::info;
-use crate::behaviors::{cond, seq, Behavior, Context, Node, Status};
-use crate::behaviors::blackboard::{InputPort, IntentWriter, OutputPort};
-use crate::utils::pose_to_frame;
-
-
 
 #[derive(Debug)]
 pub struct MoveTo {
     speed: MoveSpeed,
     error_tolerance: f64,
     target: InputPort<Pose>,
-    movement: IntentWriter<RobotVelocity>
+    movement: IntentWriter<RobotVelocity>,
 }
 
 #[derive(Clone, Copy, Debug)]
 pub enum MoveSpeed {
     Fast,
-    Normal
+    Normal,
 }
 
 impl MoveSpeed {
     pub fn angular(self) -> f64 {
         match self {
             MoveSpeed::Fast => 3.,
-            MoveSpeed::Normal => 1.5
+            MoveSpeed::Normal => 1.5,
         }
     }
 
     pub fn linear(self) -> f64 {
         match self {
             MoveSpeed::Fast => 3.,
-            MoveSpeed::Normal => 1.5
+            MoveSpeed::Normal => 1.5,
         }
     }
 }
@@ -46,7 +44,7 @@ impl MoveTo {
             target,
             movement,
             speed: MoveSpeed::Normal,
-            error_tolerance: 0.7
+            error_tolerance: 0.7,
         }
     }
 
@@ -62,12 +60,11 @@ impl MoveTo {
 }
 
 impl MoveTo {
-
     fn compute(&mut self, ctx: &Context) -> (Status, Vector3<f64>) {
         let mut order = Vector3::new(0., 0., 0.);
         let robot = match ctx.robot() {
             Some(robot) => robot,
-            None => return (Status::Failure, order)
+            None => return (Status::Failure, order),
         };
 
         let ti = frame_inv(pose_to_frame(robot.pose()));

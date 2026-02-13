@@ -1,6 +1,6 @@
+use crate::data::world::WorldSnapshot;
 use serde::Deserialize;
 use std::collections::HashMap;
-use crate::data::world::WorldSnapshot;
 
 /// The FeedbackMap type is a hash map that stores feedback data for robots in the game.
 /// Each robot is identified by its ID.
@@ -85,7 +85,7 @@ impl CommandPatch {
     pub fn new() -> Self {
         Default::default()
     }
-    
+
     pub fn forward_velocity(mut self, forward_velocity: f32) -> CommandPatch {
         self.forward_velocity = Some(forward_velocity);
         self
@@ -119,5 +119,5 @@ impl CommandPatch {
 
 pub struct OutputBatch {
     pub commands: CommandMap,
-    pub world_snapshot: WorldSnapshot
+    pub world_snapshot: WorldSnapshot,
 }

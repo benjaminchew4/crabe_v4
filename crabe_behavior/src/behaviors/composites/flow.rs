@@ -1,5 +1,5 @@
-use std::borrow::Cow;
 use crate::behaviors::{Behavior, Context, Node, Status};
+use std::borrow::Cow;
 
 #[derive(Debug)]
 pub struct Flow {
@@ -11,7 +11,7 @@ pub struct Flow {
 #[derive(Eq, PartialEq, Clone, Copy, Debug)]
 pub enum Mode {
     Sequencer,
-    Selector
+    Selector,
 }
 
 impl Mode {
@@ -28,14 +28,14 @@ impl Flow {
         Self {
             index: 0,
             children,
-            mode
+            mode,
         }
     }
-    
+
     pub fn children(&self) -> &[Node] {
         &self.children
     }
-    
+
     pub fn sequencer(children: Vec<Node>) -> Self {
         Self::new(children, Mode::Sequencer)
     }

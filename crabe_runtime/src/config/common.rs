@@ -5,5 +5,5 @@ use crabe_framework::data::world::TeamColor;
 #[conf(serde)]
 pub struct CommonConfig {
     #[conf(long, short)]
-    pub team_color: TeamColor
+    pub team_color: TeamColor,
 }

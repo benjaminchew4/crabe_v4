@@ -1,7 +1,7 @@
+use crabe_behavior_derive::{Slots, Writers};
+use nalgebra::{Point2, Vector3};
 use std::fmt::{Debug, Formatter};
 use std::marker::PhantomData;
-use nalgebra::{Point2, Vector3};
-use crabe_behavior_derive::{Writers, Slots};
 //use crabe_behavior_derive::{IntentPorts, Slots};
 use crabe_framework::data::output::{Command, Kick};
 use crabe_framework::data::world::{Pose, RobotVelocity};
@@ -14,7 +14,7 @@ pub struct Slot<P, T> {
 impl<P, T> Copy for Slot<P, T> {}
 impl<P, T> Debug for Slot<P, T> {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Slot").finish()  // TODO
+        f.debug_struct("Slot").finish() // TODO
     }
 }
 
@@ -25,14 +25,20 @@ impl<P, T> Clone for Slot<P, T> {
 }
 
 impl<T> Slot<State, T> {
-    pub fn output(self) -> OutputPort<T> { OutputPort::new(self) }
-    pub fn input(self) -> InputPort<T> { InputPort::new(self) }
+    pub fn output(self) -> OutputPort<T> {
+        OutputPort::new(self)
+    }
+    pub fn input(self) -> InputPort<T> {
+        InputPort::new(self)
+    }
 }
-
 
 impl<P, T> Slot<P, T> {
     pub fn new(accessor: fn(&P) -> &T, accessor_mut: fn(&mut P) -> &mut T) -> Self {
-        Self { accessor, accessor_mut }
+        Self {
+            accessor,
+            accessor_mut,
+        }
     }
 }
 
@@ -75,7 +81,8 @@ impl Into<Command> for &RobotIntent {
 }
 
 #[derive(Default, Clone, Slots, Debug)]
-pub struct State { // TODO: rename to avoid confusion with node state
+pub struct State {
+    // TODO: rename to avoid confusion with node state
     pub target: Pose,
 }
 
@@ -91,7 +98,9 @@ pub struct InputPort<T> {
 }
 
 impl<T> InputPort<T> {
-    pub fn new(slot: Slot<State, T>) -> Self { Self { slot } }
+    pub fn new(slot: Slot<State, T>) -> Self {
+        Self { slot }
+    }
 }
 
 #[derive(Copy, Clone, Debug)]
@@ -100,19 +109,19 @@ pub struct OutputPort<T> {
 }
 
 impl<T> OutputPort<T> {
-    pub fn new(slot: Slot<State, T>) -> Self { Self { slot } }
+    pub fn new(slot: Slot<State, T>) -> Self {
+        Self { slot }
+    }
 }
 
-pub struct Writer<P, T>(pub(super)fn(&mut P, T));
+pub struct Writer<P, T>(pub(super) fn(&mut P, T));
 impl<P, T> Debug for Writer<P, T> {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Writer").finish()
     }
 }
 
-
 pub type IntentWriter<T> = Writer<RobotIntent, T>;
-
 
 impl<T, P> Copy for Writer<T, P> {}
 

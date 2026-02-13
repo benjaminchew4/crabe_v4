@@ -1,10 +1,14 @@
+use crate::mapping::common::create_date_time;
+use crabe_framework::constant::MAX_ID_ROBOTS;
+use crabe_framework::data::input::vision::{
+    VisionBall, VisionFrame, VisionFrameInfo, VisionGeometry, VisionRobot,
+};
+use crabe_protocol::protobuf::vision_packet::{
+    SslDetectionBall, SslDetectionFrame, SslDetectionRobot, SslGeometryData,
+};
 use jiff::Timestamp;
 use nalgebra::{Point2, Point3};
 use tracing::warn;
-use crabe_framework::constant::MAX_ID_ROBOTS;
-use crabe_framework::data::input::vision::{VisionBall, VisionFrame, VisionFrameInfo, VisionGeometry, VisionRobot};
-use crabe_protocol::protobuf::vision_packet::{SslDetectionBall, SslDetectionFrame, SslDetectionRobot, SslGeometryData};
-use crate::mapping::common::create_date_time;
 
 pub fn map_robot(raw: SslDetectionRobot) -> Option<VisionRobot> {
     raw.robot_id.and_then(|id| {
@@ -33,7 +37,6 @@ pub fn map_ball(raw: SslDetectionBall) -> VisionBall {
     }
 }
 
-
 pub fn map_frame(mut raw: SslDetectionFrame) -> VisionFrame {
     let info = VisionFrameInfo {
         camera_id: raw.camera_id,
@@ -43,15 +46,18 @@ pub fn map_frame(mut raw: SslDetectionFrame) -> VisionFrame {
 
     VisionFrame {
         info,
-        balls: raw.balls.drain(..).map(
-            |b| map_ball(b)
-        ).collect(),
-        blue_robots: raw.robots_blue.drain(..).into_iter().filter_map(
-            |r| map_robot(r)
-        ).collect(),
-        yellow_robots: raw.robots_yellow.into_iter().filter_map(
-            |r| map_robot(r)
-        ).collect()
+        balls: raw.balls.drain(..).map(|b| map_ball(b)).collect(),
+        blue_robots: raw
+            .robots_blue
+            .drain(..)
+            .into_iter()
+            .filter_map(|r| map_robot(r))
+            .collect(),
+        yellow_robots: raw
+            .robots_yellow
+            .into_iter()
+            .filter_map(|r| map_robot(r))
+            .collect(),
     }
 }
 

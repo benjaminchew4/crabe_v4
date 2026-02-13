@@ -3,21 +3,21 @@ use crate::behaviors::{Behavior, Context, Node, Status};
 #[derive(Debug)]
 pub struct Parallel {
     children: Vec<Node>,
-    policy: FinishPolicy
+    policy: FinishPolicy,
 }
 
 #[derive(Copy, Clone, Eq, PartialEq, Debug)]
 pub enum FinishPolicy {
     AnySuccess,
     AnyFailure,
-    AllFinished
+    AllFinished,
 }
 
 impl Parallel {
     pub fn new(children: Vec<Node>) -> Self {
         Self {
             children,
-            policy: FinishPolicy::AllFinished
+            policy: FinishPolicy::AllFinished,
         }
     }
 
@@ -42,10 +42,10 @@ impl Behavior for Parallel {
                     if self.policy == FinishPolicy::AnySuccess {
                         return Status::Success;
                     }
-                },
+                }
                 Status::Failure => {
                     if self.policy == FinishPolicy::AnyFailure {
-                        return Status::Failure
+                        return Status::Failure;
                     }
 
                     has_failed = true;

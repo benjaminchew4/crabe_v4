@@ -1,14 +1,14 @@
-use nalgebra::distance;
-use crabe_framework::data::world::{AllyInfo, Pose, Robot, World};
-use crate::behaviors::blackboard::{Blackboard, RobotIntentWriters, State, StateSlots};
-use crate::behaviors::{action, seq, Node};
 use crate::behaviors::actions::move_to::MoveTo;
 use crate::behaviors::actions::write_const::WriteConst;
+use crate::behaviors::blackboard::{Blackboard, RobotIntentWriters, State, StateSlots};
+use crate::behaviors::{Node, action, seq};
 use crate::strategies::Strategy;
+use crabe_framework::data::world::{AllyInfo, Pose, Robot, World};
+use nalgebra::distance;
 
 #[derive(Debug)]
 pub struct HoldPosition {
-    target: Pose
+    target: Pose,
 }
 
 impl Strategy for HoldPosition {
@@ -24,8 +24,9 @@ impl Strategy for HoldPosition {
     }
 
     fn build_tree(&self, state: &StateSlots, intents: &RobotIntentWriters) -> Node {
-        seq(vec![
-            action(MoveTo::new(state.target.input(), intents.movement))
-        ])
+        seq(vec![action(MoveTo::new(
+            state.target.input(),
+            intents.movement,
+        ))])
     }
 }

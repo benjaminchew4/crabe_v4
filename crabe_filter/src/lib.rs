@@ -1,10 +1,10 @@
 pub mod filters;
 
-use std::fmt::Debug;
 use crabe_framework::data::fusion::FusionSnapshot;
 use crabe_framework::data::geometry::Geometry;
 use crabe_framework::data::input::InputSnapshot;
 use crabe_framework::data::world::{AllyInfo, EnemyInfo, RobotMap, World};
+use std::fmt::Debug;
 
 pub trait Filter: Send + Debug {
     fn apply(&self, world: &mut World, fusion: &FusionSnapshot);
@@ -30,6 +30,5 @@ impl FilterChain {
 
     pub fn add_filter(&mut self, filter: impl Filter + 'static) {
         self.filters.push(Box::new(filter));
-        
     }
 }

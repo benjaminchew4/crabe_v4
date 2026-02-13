@@ -22,16 +22,15 @@ pub struct Ball {
     pub last_touch: Option<BallTouchInfo>,
 }
 
-
 impl Default for Ball {
     fn default() -> Self {
         Ball {
-            position: Point3::new(10000.,10000., 10000.),
+            position: Point3::new(10000., 10000., 10000.),
             timestamp: Default::default(),
             velocity: Default::default(),
-            acceleration:  Default::default(),
-            possession:  Default::default(),
-            last_touch:  Default::default(),
+            acceleration: Default::default(),
+            possession: Default::default(),
+            last_touch: Default::default(),
         }
     }
 }
@@ -39,17 +38,21 @@ impl Default for Ball {
 /// Returns closest robot to ball in a RobotMap
 /// Returns an error if we couldn't compare distances of at least two robots
 /// to the ball. The boolean specifies whether the robot map is empty or not
-fn closest_to_ball<'a, T>(ball: &Ball, robots: &'a RobotMap<T>) -> Result<(&'a u8, &'a T, f64), bool> {
-   let closest = robots.iter()
-       .map(|(id, rob)| {
-           let ball_pos = ball.position_2d();
-           (id, &rob.robot_info, distance(&rob.position(), &ball_pos))
-       })
-       .min_by(|some, other| some.2.total_cmp(&other.2));
+fn closest_to_ball<'a, T>(
+    ball: &Ball,
+    robots: &'a RobotMap<T>,
+) -> Result<(&'a u8, &'a T, f64), bool> {
+    let closest = robots
+        .iter()
+        .map(|(id, rob)| {
+            let ball_pos = ball.position_2d();
+            (id, &rob.robot_info, distance(&rob.position(), &ball_pos))
+        })
+        .min_by(|some, other| some.2.total_cmp(&other.2));
 
     match closest {
         Some((id, info, dist)) => Ok((id, info, dist)),
-        None => Err(robots.is_empty())
+        None => Err(robots.is_empty()),
     }
 }
 
@@ -70,7 +73,10 @@ impl Ball {
         res
     }
 
-    pub fn closest_enemy_robot<'a>(&self, world: &'a World) -> Option<(&'a u8, &'a EnemyInfo, f64)> {
+    pub fn closest_enemy_robot<'a>(
+        &self,
+        world: &'a World,
+    ) -> Option<(&'a u8, &'a EnemyInfo, f64)> {
         let mut res = None;
         if let Some(ball) = &world.ball {
             if let Ok((id, info, dist)) = closest_to_ball(ball, &world.enemies_bot) {
@@ -80,7 +86,6 @@ impl Ball {
 
         res
     }
-
 }
 
 /// The `BallTouchInfo` struct represents the last touch of the ball by a robot.

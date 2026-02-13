@@ -22,13 +22,13 @@ impl Line {
 
     /// Return the intersection point between two lines
     /// from https://en.wikipedia.org/wiki/Line%E2%80%93line_intersection equations
-    /// 
+    ///
     /// # Arguments
     /// line : the line to test intersection with
-    /// 
+    ///
     /// # Returns
     /// The intersection point if it exists
-    /// 
+    ///
     /// # Example
     /// ```
     /// use nalgebra::Point2;
@@ -65,10 +65,10 @@ impl Line {
 
     /// Return the intersection point between the current SEGMENT and a LINE
     /// (from : https://en.wikipedia.org/wiki/Line%E2%80%93line_intersection)
-    /// 
+    ///
     /// # Arguments
     /// line : the line to test intersection with
-    /// 
+    ///
     /// # Returns
     /// The intersection point if it exists
     ///  
@@ -83,12 +83,10 @@ impl Line {
     /// ```
     pub fn intersection_segment_line(&self, line: &Line) -> Result<Point2<f64>, String> {
         match self.intersection_lines(line) {
-            Ok(intersection) => {
-                match self.orthogonal_projection_point_on_segment(&intersection) {
-                    Ok(_) => return Ok(intersection),
-                    Err(_) => {}
-                }
-            }
+            Ok(intersection) => match self.orthogonal_projection_point_on_segment(&intersection) {
+                Ok(_) => return Ok(intersection),
+                Err(_) => {}
+            },
             Err(_) => {}
         }
         Err("No intersection point".to_string())
@@ -97,13 +95,13 @@ impl Line {
     /// Return the intersection point between two segments
     /// (Top of the segments are included)
     /// (from https://en.wikipedia.org/wiki/Line%E2%80%93line_intersection)
-    /// 
+    ///
     /// # Arguments
     /// segment : the segment to test intersection with
-    /// 
+    ///
     /// # Returns
     /// The intersection point if it exists
-    /// 
+    ///
     /// # Example
     /// ```
     /// use nalgebra::Point2;
@@ -132,7 +130,7 @@ impl Line {
         let denominator = ((self.start.x - self.end.x) * (segment.start.y - segment.end.y))
             - ((self.start.y - self.end.y) * (segment.start.x - segment.end.x));
         if denominator == 0. {
-            return Err("No intersection point".to_string());   
+            return Err("No intersection point".to_string());
         }
 
         let t = t_nominator / denominator;
@@ -144,13 +142,13 @@ impl Line {
     }
 
     /// Return the closest point on the line (not a segment) from a point
-    /// 
+    ///
     /// # Arguments
     /// point : the point to find his closest point on the line
-    /// 
+    ///
     /// # Returns
     /// The closest point on the line
-    /// 
+    ///
     /// # Example
     /// ```
     /// use nalgebra::Point2;
@@ -179,13 +177,13 @@ impl Line {
     }
 
     /// Return the closest point on the segment (not a line) from a point
-    /// 
+    ///
     /// # Arguments
     /// point : the point to find his closest point on the segment
-    /// 
+    ///
     /// # Returns
     /// The closest point on the segment
-    /// 
+    ///
     /// # Example
     /// ```
     /// use nalgebra::Point2;
@@ -221,16 +219,16 @@ impl Line {
         self.start + t * line_direction
     }
 
-    /// Return the closest point on the segment if it falls on him 
+    /// Return the closest point on the segment if it falls on him
     /// - usefull if we need to know if the point have a projection on the segment or not
     /// - for example, lets say we want to know if the ball is in front of the penalty line, we can use this function
-    /// 
+    ///
     /// # Arguments
     /// point : the point to find his projection on the segment
-    /// 
+    ///
     /// # Returns
     /// The closest point on the segment if it falls on him
-    /// 
+    ///
     /// # Example
     /// ```
     /// use nalgebra::Point2;
@@ -266,13 +264,13 @@ impl Line {
     }
 
     /// Return the distance between a point and the segment
-    /// 
+    ///
     /// # Arguments
     /// point : the point to calculate the distance from the segment
     ///     
     /// # Returns
     /// The distance between the point and the segment
-    /// 
+    ///
     /// # Example
     /// ```
     /// use nalgebra::Point2;
@@ -286,7 +284,7 @@ impl Line {
     /// let distance2 = line.distance_to_point(&point2);
     /// assert!((distance2 - SQRT_2).abs() < 0.000001);
     /// ```
-    pub fn distance_to_point(&self, point: &Point2<f64>) -> f64{
+    pub fn distance_to_point(&self, point: &Point2<f64>) -> f64 {
         let closest_point = self.closest_point_on_segment(point);
         let delta = closest_point - point;
         delta.norm()
@@ -296,13 +294,13 @@ impl Line {
     /// based on a given fraction of the total distance between the two points.
     /// - for example with 0. it will return the starting point
     /// - and with 0.5, it will return the center of the line
-    /// 
+    ///
     /// # Arguments
     /// x : the fraction of the total distance between the two points (between 0. and 1.)
-    /// 
+    ///
     /// # Returns
     /// The point at the specified distance from the start point
-    /// 
+    ///
     /// # Example
     /// ```
     /// use nalgebra::Point2;
@@ -324,10 +322,10 @@ impl Line {
     ///
     /// # Arguments
     /// point : the point to calculate the ratio from the segment
-    /// 
+    ///
     /// # Returns
     /// The fraction of the position of the closest point on the segment as a ratio
-    /// 
+    ///
     /// # Example
     /// ```
     /// use nalgebra::Point2;
@@ -344,22 +342,20 @@ impl Line {
         let closest_point = self.closest_point_on_segment(point);
         let delta = closest_point - self.start;
         let line = self.end - self.start;
-        if line.norm() == 0.{
+        if line.norm() == 0. {
             return 0.;
         }
         (delta.norm() / line.norm()).min(1.)
     }
 
-
-
     /// Return the circles touching the segment
-    /// 
+    ///
     /// # Arguments
     /// - circles : the circles to test intersection with
-    /// 
+    ///
     /// # Returns
     /// The object in the trajectory if there is one, None otherwise.
-    /// 
+    ///
     /// # Example
     /// ```
     /// use nalgebra::Point2;
@@ -382,13 +378,11 @@ impl Line {
         circles_on_segment
     }
 
-
-
     /// Return the center point of the segment
-    /// 
+    ///
     /// # Returns
     /// The center point of the segment
-    /// 
+    ///
     /// # Example
     /// ```
     /// use nalgebra::Point2;
@@ -401,12 +395,12 @@ impl Line {
     pub fn center(&self) -> Point2<f64> {
         return self.point_allong_line(0.5);
     }
- 
+
     /// Return the length of the line
-    /// 
+    ///
     /// # Returns
     /// The length of the line
-    /// 
+    ///
     /// # Example
     /// ```
     /// use nalgebra::Point2;
@@ -421,13 +415,13 @@ impl Line {
     }
 
     /// Split the segment in two segments at a given ratio
-    /// 
+    ///
     /// # Arguments
     /// ratio : the ratio to split the segment
-    /// 
+    ///
     /// # Returns
     /// The two segments created by the split
-    /// 
+    ///
     /// # Example
     /// ```
     /// use nalgebra::Point2;
@@ -439,7 +433,7 @@ impl Line {
     /// assert!((line2.start - Point2::new(1., 0.6)).norm() < 0.000001);
     /// assert!((line2.end - Point2::new(1., 1.)).norm() < 0.000001);
     /// ```
-    pub fn split_segment_from_ratio(&self, ratio: &f64) -> (Line, Line){
+    pub fn split_segment_from_ratio(&self, ratio: &f64) -> (Line, Line) {
         let p = self.point_allong_line(*ratio);
         let line1 = Line::new(self.start, p);
         let line2 = Line::new(p, self.end);
@@ -447,13 +441,13 @@ impl Line {
     }
 
     /// Split the segment in two segments at a given point (takes the closest point on the segment from the given point)
-    /// 
+    ///
     /// # Arguments
     /// point : the point to split the segment
-    /// 
+    ///
     /// # Returns
     /// The two segments created by the split (the first segment will always be the one with the start point)
-    /// 
+    ///
     /// # Example
     /// ```
     /// use nalgebra::Point2;
@@ -465,7 +459,7 @@ impl Line {
     /// assert!((line2.start - Point2::new(1., 0.6)).norm() < 0.000001);
     /// assert!((line2.end - Point2::new(1., 1.)).norm() < 0.000001);
     /// ```
-    pub fn split_segment(&self, point: &Point2<f64>) -> (Line, Line){
+    pub fn split_segment(&self, point: &Point2<f64>) -> (Line, Line) {
         let closest_point = self.closest_point_on_segment(point);
         let line1 = Line::new(self.start, closest_point);
         let line2 = Line::new(closest_point, self.end);
@@ -474,13 +468,13 @@ impl Line {
 
     /// Cut off the segment with a line (based on the closest points on the segment)
     /// takes
-    /// 
+    ///
     /// # Arguments
     /// line : the line to cut off the segment
-    /// 
+    ///
     /// # Returns
     /// A list of the segments created by the cut off (the list will be empty if the line cut the segment completely)
-    /// 
+    ///
     /// # Example
     /// ```
     /// use nalgebra::Point2;
@@ -492,7 +486,7 @@ impl Line {
     /// assert!((cut_off[0].start - Point2::new(0., 0.)).norm() < 0.000001);
     /// assert!((cut_off[0].end - Point2::new(0., 0.5)).norm() < 0.000001);
     /// ```
-    pub fn cut_off_segment(&self, line: &Line) -> Vec<Line>{
+    pub fn cut_off_segment(&self, line: &Line) -> Vec<Line> {
         let ratio_start = self.closest_point_as_ratio(&line.start);
         let ratio_end = self.closest_point_as_ratio(&line.end);
         let lower_ratio = ratio_start.min(ratio_end);
@@ -502,14 +496,12 @@ impl Line {
         let (_, split_right) = self.split_segment_from_ratio(&upper_ratio);
 
         let mut res_lines = Vec::new();
-        if split_left.norm() != 0.{
+        if split_left.norm() != 0. {
             res_lines.push(split_left);
         }
-        if split_right.norm() != 0.{
+        if split_right.norm() != 0. {
             res_lines.push(split_right);
         }
         res_lines
     }
-
-
 }

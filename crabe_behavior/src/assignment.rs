@@ -1,11 +1,11 @@
+use crate::strategies::Strategy;
+use crate::utils::get_enemy_keeper_id;
+use bimap::{BiHashMap, BiMap};
+use crabe_framework::data::world::World;
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 use std::fmt::Debug;
 use std::hash::RandomState;
-use bimap::{BiHashMap, BiMap};
-use crabe_framework::data::world::World;
-use crate::strategies::Strategy;
-use crate::utils::get_enemy_keeper_id;
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Role {
@@ -21,7 +21,7 @@ pub struct GreedyAssigner;
 impl StrategyAssigner for GreedyAssigner {
     fn assign_strategies<'a>(
         &self,
-        strategies: impl IntoIterator<Item=(usize, &'a Box<dyn Strategy>)>,
+        strategies: impl IntoIterator<Item = (usize, &'a Box<dyn Strategy>)>,
         world: &World,
     ) -> BiHashMap<u8, usize> {
         let mut assigned: BiMap<u8, usize> = BiMap::new();
@@ -49,10 +49,10 @@ impl StrategyAssigner for GreedyAssigner {
     }
 }
 
-pub trait StrategyAssigner: Debug +Send {
+pub trait StrategyAssigner: Debug + Send {
     fn assign_strategies<'a>(
         &self,
-        strategies: impl IntoIterator<Item=(usize, &'a Box<dyn Strategy>)>,
+        strategies: impl IntoIterator<Item = (usize, &'a Box<dyn Strategy>)>,
         world: &World,
     ) -> BiHashMap<u8, usize>;
 }
