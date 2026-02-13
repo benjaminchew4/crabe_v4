@@ -5,10 +5,6 @@ pub use self::robot::{
 };
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
-pub use self::robot::{
-    AllyInfo, EnemyInfo, Pose, Robot, RobotKinematics, RobotAcceleration, RobotMap, RobotVelocity,
-};
-
 use serde_with::serde_as;
 
 mod ball;
