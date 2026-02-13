@@ -1,7 +1,7 @@
 mod robot;
 
 use std::collections::HashMap;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 pub use self::robot::{
     AllyInfo, EnemyInfo, Pose, Robot, RobotKinematics, RobotAcceleration, RobotMap, RobotVelocity,
 };
@@ -46,6 +46,8 @@ pub struct World {
     pub team_color: TeamColor,
     #[serde(skip)]
     pub timestamp: Instant,
+    #[serde(skip)]
+    pub created_at: Instant,
     pub keeper_id: u8,
 }
 
@@ -67,6 +69,7 @@ pub struct WorldSnapshot {
     pub ball: Option<Ball>,
     /// The team color of our team.
     pub team_color: TeamColor,
+    pub timestamp: Duration,
 }
 
 pub struct WorldConfig {
@@ -87,6 +90,7 @@ impl World {
             keeper_id: cfg.keeper_id,
             team_color: cfg.team_color,
             timestamp: Instant::now(), // TODO: don't forget to update
+            created_at: Instant::now(),
         }
     }
 
@@ -105,6 +109,7 @@ impl World {
             data: self.data.clone(),
             team_color: self.team_color,
             geometry: self.geometry.clone(),
+            timestamp: self.timestamp.duration_since(self.created_at),
         }
     }
 }
