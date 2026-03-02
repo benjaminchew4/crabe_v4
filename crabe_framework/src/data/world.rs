@@ -48,6 +48,8 @@ pub struct World {
     pub team_color: TeamColor,
     #[serde(skip)]
     pub timestamp: Instant,
+    #[serde(skip)]
+    pub created_at: Instant,
     pub keeper_id: u8,
 }
 
