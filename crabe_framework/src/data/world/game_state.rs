@@ -1,11 +1,11 @@
 use crate::data::world::TeamColor;
-use serde::Serialize;
+use serde::{Serialize, Deserialize};
 
 /// Defines the possible game states of the match.
 /// Additional states that are not specified in the rulebook
 /// have been added to help take decisions in strategy making.
 /// These additional states are marked with the tag [Enriched]
-#[derive(Serialize, Copy, Clone, Debug, Eq, PartialEq)]
+#[derive(Serialize, Deserialize, Copy, Clone, Debug, Eq, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub enum GameState {
     Halted(HaltedState),
@@ -13,7 +13,7 @@ pub enum GameState {
     Running(RunningState),
 }
 
-#[derive(Serialize, Copy, Clone, Debug, Eq, PartialEq)]
+#[derive(Serialize, Deserialize, Copy, Clone, Debug, Eq, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub enum HaltedState {
     /// A halt command has been issued
@@ -26,7 +26,7 @@ pub enum HaltedState {
 /// TODO: the layout of the `TeamColor` values is weird
 ///  sometimes, the TeamColor is the team responsible for the error
 ///  sometimes it's the opposite. Which one is better ?
-#[derive(Serialize, Copy, Clone, Debug, Eq, PartialEq)]
+#[derive(Serialize, Deserialize, Copy, Clone, Debug, Eq, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub enum StoppedState {
     /// The team `TeamColor` is going to do their kickoff.
@@ -55,7 +55,7 @@ pub enum StoppedState {
     PrepareGoalKick(TeamColor),
 }
 
-#[derive(Serialize, Copy, Clone, Debug, Eq, PartialEq)]
+#[derive(Serialize, Deserialize, Copy, Clone, Debug, Eq, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub enum RunningState {
     /// The team `TeamColor` is doing their kickoff

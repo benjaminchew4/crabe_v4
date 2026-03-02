@@ -2,12 +2,12 @@ use crate::data::referee::event::GameEvent;
 use crate::data::referee::Referee;
 use crate::data::world::game_state::{GameState, HaltedState, StoppedState};
 use nalgebra::Point2;
-use serde::Serialize;
+use serde::{Serialize, Deserialize};
 
 /// Retains information sent by the game controller
 /// to both teams, about the current game state,
 /// the maximum speed allowed
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct RefereeOrders {
     /// Current game state

@@ -1,10 +1,10 @@
 use crate::data::referee::referee_orders::RefereeOrders;
 use crate::data::world::stage_info::StageInfo;
 use crate::data::world::{Team, TeamColor};
-use serde::Serialize;
+use serde::{Serialize, Deserialize};
 
 /// The `GameData` struct represents the state of the SSL game, including the teams and which team is on the positive half of the field.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct GameData {
     /// The `Team` struct representing our ally team.

@@ -4,7 +4,7 @@ pub use self::robot::{
     AllyInfo, EnemyInfo, Pose, Robot, RobotAcceleration, RobotKinematics, RobotMap, RobotVelocity,
 };
 use std::collections::HashMap;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use serde_with::serde_as;
 
@@ -22,7 +22,7 @@ pub use self::game_data::GameData;
 
 use crate::data::geometry::Geometry;
 
-use serde::Serialize;
+use serde::{Serialize, Deserialize};
 
 /// The `World` struct represents the state of the world in the SSL game,
 /// containing information about the game state, the field geometry, the robots and the ball.
@@ -30,6 +30,8 @@ use serde::Serialize;
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct World {
+    #[serde(skip)]
+    pub created_at: Instant,
     /// The current state of the game.
     pub data: GameData,
     /// The geometry of the field, including its dimensions and the positions of goals and other areas.
@@ -50,7 +52,7 @@ pub struct World {
 }
 
 #[serde_as]
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct WorldSnapshot {
     /// The current state of the game.
@@ -67,6 +69,7 @@ pub struct WorldSnapshot {
     pub ball: Option<Ball>,
     /// The team color of our team.
     pub team_color: TeamColor,
+    pub timestamp: Duration
 }
 
 pub struct WorldConfig {
@@ -87,6 +90,7 @@ impl World {
             keeper_id: cfg.keeper_id,
             team_color: cfg.team_color,
             timestamp: Instant::now(), // TODO: don't forget to update
+            created_at: Instant::now(),
         }
     }
 
@@ -105,6 +109,7 @@ impl World {
             data: self.data.clone(),
             team_color: self.team_color,
             geometry: self.geometry.clone(),
+            timestamp: self.timestamp.duration_since(self.created_at),
         }
     }
 }

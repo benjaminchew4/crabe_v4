@@ -1,21 +1,21 @@
 use crabe_math::vectors::angle_to_point;
 use jiff::Timestamp;
 use nalgebra::{Point2, Vector2};
-use serde::Serialize;
+use serde::{Serialize, Deserialize};
 use std::collections::HashMap;
 
 /// The `AllyInfo` struct represents the information related to allies in the game.
-#[derive(Serialize, Clone, Default, Debug)]
+#[derive(Serialize, Deserialize, Clone, Default, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct AllyInfo;
 
 /// The `EnemyInfo` struct represents the information related to enemies in the game.
-#[derive(Serialize, Clone, Default, Debug)]
+#[derive(Serialize, Deserialize, Clone, Default, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct EnemyInfo;
 
 /// The `RobotVelocity` struct represents the velocity of a robot in the SSL.
-#[derive(Serialize, Default, Debug, Clone)]
+#[derive(Serialize, Deserialize, Default, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct RobotVelocity {
     /// The linear velocity of the robot in meters per second.
@@ -25,7 +25,7 @@ pub struct RobotVelocity {
 }
 
 /// The `RobotAcceleration` struct represents the acceleration of a robot in the SSL.
-#[derive(Serialize, Default, Debug, Clone)]
+#[derive(Serialize, Deserialize, Default, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct RobotAcceleration {
     /// The linear acceleration of the robot in meters per second squared.
@@ -35,7 +35,7 @@ pub struct RobotAcceleration {
 }
 
 /// The `Pose` struct represents the pose of a robot in the SSL, containing its position and orientation.
-#[derive(Serialize, Default, Debug, Clone)]
+#[derive(Serialize, Deserialize, Default, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct Pose {
     /// The orientation of the robot in radians.
@@ -57,7 +57,7 @@ impl Pose {
 pub type RobotMap<T> = HashMap<u8, Robot<T>>;
 
 /// The Robot struct represents a robot in the SSL game.
-#[derive(Serialize, Default, Debug)]
+#[derive(Serialize, Deserialize, Default, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct Robot<T> {
     /// The unique identifier of the robot.
@@ -101,7 +101,7 @@ impl<T> Robot<T> {
     }
 }
 
-#[derive(Serialize, Clone, Default, Debug)]
+#[derive(Serialize, Deserialize, Clone, Default, Debug)]
 pub struct RobotKinematics {
     /// The current pose (position and orientation) of the robot.
     pub pose: Pose,

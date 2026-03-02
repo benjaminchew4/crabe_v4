@@ -1,8 +1,8 @@
 use crabe_math::shape::Line;
-use serde::Serialize;
+use serde::{Serialize, Deserialize};
 
 /// Represents a goal on a soccer field. (all distances are in meters)
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize,Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct Goal {
     /// The width of the goal

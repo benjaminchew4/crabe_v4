@@ -1,5 +1,5 @@
 use nalgebra::Point2;
-use serde::Serialize;
+use serde::{Serialize, Deserialize};
 
 use super::Circle;
 
@@ -7,7 +7,7 @@ use super::Circle;
 ///
 /// Note that the `start` and `end` fields should have the same units of
 /// measurement.
-#[derive(Clone, Serialize, Debug, Copy)]
+#[derive(Clone, Serialize, Deserialize, Debug, Copy)]
 pub struct Line {
     /// The starting point of the line segment.
     pub start: Point2<f64>,

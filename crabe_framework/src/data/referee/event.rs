@@ -4,7 +4,7 @@ use crabe_protocol::protobuf::game_controller_packet::game_event::Type;
 use jiff::Timestamp;
 use nalgebra::Point2;
 use serde::ser::SerializeStruct;
-use serde::{Serialize, Serializer};
+use serde::{Serialize, Deserialize, Serializer};
 use std::time::Duration;
 
 /// Used by the referee to notify both teams
@@ -20,7 +20,7 @@ use std::time::Duration;
 ///
 /// GameEvent contains exactly one game event.
 /// Each game event has optional and required fields.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct GameEvent {
     /// Event type of this Game
     #[serde(skip)]
@@ -145,7 +145,7 @@ impl From<Type> for GameEventType {
     }
 }
 
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub enum Event {
     // Ball out of field events (Stopping)
     BallLeftFieldTouchLine(BallLeftField),
@@ -203,7 +203,7 @@ pub enum Event {
 //////////////////////////////////////////////////////
 
 /// Represents an event where the ball left the field normally.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct BallLeftField {
     /// The team that last touched the ball.
     pub by_team: TeamColor,
@@ -214,7 +214,7 @@ pub struct BallLeftField {
 }
 
 /// Represents an event where the ball left the field via goal line and a team committed an aimless kick.
-#[derive(Serialize, Clone, Debug, Copy)]
+#[derive(Serialize, Deserialize, Clone, Debug, Copy)]
 pub struct AimlessKick {
     /// The team that last touched the ball
     pub by_team: TeamColor,
@@ -227,7 +227,7 @@ pub struct AimlessKick {
 }
 
 /// Represents an event where an attacking robot is located too close to the opponent's defense area during a stoppage or free kick.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct AttackerTooCloseToDefenseArea {
     /// The team that found guilty.
     pub by_team: TeamColor,
@@ -242,7 +242,7 @@ pub struct AttackerTooCloseToDefenseArea {
 }
 
 /// Represents an event where a defender other than the keeper was fully located inside its own defense and touched the ball.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct DefenderInDefenseArea {
     /// The team that found guilty
     pub by_team: TeamColor,
@@ -255,7 +255,7 @@ pub struct DefenderInDefenseArea {
 }
 
 /// Represents an event where a robot chipped the ball over the field boundary out of the playing surface.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct BoundaryCrossing {
     /// The team that found guilty.
     pub by_team: TeamColor,
@@ -264,7 +264,7 @@ pub struct BoundaryCrossing {
 }
 
 /// Represents an event where a keeper held the ball in its defense area for too long.
-#[derive(Clone, Debug)]
+#[derive(Clone, Deserialize, Debug)]
 pub struct KeeperHeldBall {
     /// The team that found guilty.
     pub by_team: TeamColor,
@@ -288,7 +288,7 @@ impl Serialize for KeeperHeldBall {
 }
 
 /// Represents an event where a bot dribbled to ball too far.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct BotDribbledBallTooFar {
     /// The team that found guilty.
     pub by_team: TeamColor,
@@ -301,7 +301,7 @@ pub struct BotDribbledBallTooFar {
 }
 
 /// Represents an event where a bot pushed another bot over a significant distance.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct BotPushedBot {
     /// The team that pushed the other team.
     pub by_team: TeamColor,
@@ -316,7 +316,7 @@ pub struct BotPushedBot {
 }
 
 /// Represents an event where a bot held the ball for too long.
-#[derive(Clone, Debug)]
+#[derive(Clone, Deserialize, Debug)]
 pub struct BotHeldBallDeliberately {
     /// The team that found guilty.
     pub by_team: TeamColor,
@@ -343,7 +343,7 @@ impl Serialize for BotHeldBallDeliberately {
 }
 
 /// Represents an event where a bot tipped over.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct BotTippedOver {
     /// The team that found guilty.
     pub by_team: TeamColor,
@@ -356,7 +356,7 @@ pub struct BotTippedOver {
 }
 
 /// Represents an event where an attacker touched the ball inside the opponent defense area.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct AttackerTouchedBallInDefenseArea {
     /// The team that found guilty.
     pub by_team: TeamColor,
@@ -369,7 +369,7 @@ pub struct AttackerTouchedBallInDefenseArea {
 }
 
 /// Represents an event where a bot kicked the ball too fast.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct BotKickedBallTooFast {
     /// The team that found guilty.
     pub by_team: TeamColor,
@@ -384,7 +384,7 @@ pub struct BotKickedBallTooFast {
 }
 
 /// Represents an event where two robots crashed into each other and one team was found guilty to due significant speed difference.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct BotCrashUnique {
     /// The team that caused the crash.
     pub by_team: TeamColor,
@@ -404,7 +404,7 @@ pub struct BotCrashUnique {
     pub crash_angle: Option<f64>,
 }
 /// Represents an event where two robots crashed into each other with similar speeds
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct BotCrashDrawn {
     /// The bot of the yellow team.
     pub bot_yellow: Option<u32>,
@@ -423,7 +423,7 @@ pub struct BotCrashDrawn {
 }
 
 /// Represents an event where a bot of the defending team got too close to the kick point during a free kick.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct DefenderTooCloseToKickPoint {
     /// The team that was found guilty.
     pub by_team: TeamColor,
@@ -436,7 +436,7 @@ pub struct DefenderTooCloseToKickPoint {
 }
 
 /// Represents an event where a bot moved too fast while the game was stopped.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct BotTooFastInStop {
     /// The team that found guilty.
     pub by_team: TeamColor,
@@ -449,7 +449,7 @@ pub struct BotTooFastInStop {
 }
 
 /// Represents an event where a bot interfered the ball placement of the other team.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct BotInterferedPlacement {
     /// The team that found guilty.
     pub by_team: TeamColor,
@@ -460,7 +460,7 @@ pub struct BotInterferedPlacement {
 }
 
 /// Represents an event where a team shot a goal
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct Goal {
     /// The team that scored the goal.
     pub by_team: TeamColor,
@@ -483,7 +483,7 @@ pub struct Goal {
 }
 
 /// Represents an event where an attacker touched the ball multiple times when it was not allowed to.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct AttackerDoubleTouchedBall {
     /// The team that found guilty.
     pub by_team: TeamColor,
@@ -494,7 +494,7 @@ pub struct AttackerDoubleTouchedBall {
 }
 
 /// Represents an event where a team successfully placed the ball.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct PlacementSucceeded {
     /// The team that did the placement.
     pub by_team: TeamColor,
@@ -507,7 +507,7 @@ pub struct PlacementSucceeded {
 }
 
 /// Represents an event where the penalty kick failed (by time or by keeper).
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct PenaltyKickFailed {
     /// The team that last touched the ball.
     pub by_team: TeamColor,
@@ -518,7 +518,7 @@ pub struct PenaltyKickFailed {
 }
 
 /// Represents an event where game was stuck.
-#[derive(Clone, Debug)]
+#[derive(Clone, Deserialize, Debug)]
 pub struct NoProgressInGame {
     /// The location of the ball.
     pub location: Option<Point2<f64>>,
@@ -539,7 +539,7 @@ impl Serialize for NoProgressInGame {
 }
 
 /// Represents an event where the ball placement failed.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct PlacementFailed {
     /// The team that failed.
     pub by_team: TeamColor,
@@ -548,7 +548,7 @@ pub struct PlacementFailed {
 }
 
 /// Represents an event where a team collected multiple fouls, which results in a yellow card.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct MultipleFouls {
     /// The team that collected multiple fouls.
     pub by_team: TeamColor,
@@ -557,7 +557,7 @@ pub struct MultipleFouls {
 }
 
 /// Represents an event where a team has too many robots on the field.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct TooManyRobots {
     /// The team that has too many robots.
     pub by_team: TeamColor,
@@ -570,7 +570,7 @@ pub struct TooManyRobots {
 }
 
 /// Represents an event where a team was found guilty for minor unsporting behavior.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct UnsportingBehaviorMinor {
     /// The team that found guilty.
     pub by_team: TeamColor,
@@ -579,7 +579,7 @@ pub struct UnsportingBehaviorMinor {
 }
 
 /// Represents an event where a team was found guilty for minor unsporting behavior.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct UnsportingBehaviorMajor {
     /// The team that found guilty.
     pub by_team: TeamColor,
@@ -588,7 +588,7 @@ pub struct UnsportingBehaviorMajor {
 }
 
 /// Enum that represent the origin of the event.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub enum EventOrigin {
     GameController,
     Autorefs(Vec<String>),

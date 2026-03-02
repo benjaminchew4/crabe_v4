@@ -5,7 +5,7 @@ use event::GameEvent;
 use jiff::civil::Time;
 use jiff::Timestamp;
 use nalgebra::Point2;
-use serde::Serialize;
+use serde::{Serialize, Deserialize};
 use std::time::Duration;
 
 pub mod event;
@@ -85,7 +85,7 @@ pub struct GameEventProposalGroup {
     pub accepted: Option<bool>,
 }
 /// `Stage` represents different stages of a game.
-#[derive(Serialize, Clone, Debug, Copy)]
+#[derive(Serialize, Deserialize, Clone, Debug, Copy)]
 #[serde(rename_all = "camelCase")]
 #[repr(i32)]
 pub enum Stage {
@@ -151,7 +151,7 @@ pub enum RefereeCommand {
 }
 
 /// Information about a single team.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct TeamInfo {
     /// The team's name (empty string if operator has not typed anything).
     pub name: String,

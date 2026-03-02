@@ -1,11 +1,11 @@
 use jiff::Timestamp;
 use nalgebra::{distance, Point2, Point3, Vector3};
-use serde::Serialize;
+use serde::{Serialize, Deserialize};
 
 use super::{AllyInfo, EnemyInfo, RobotMap, TeamColor, World};
 
 /// The `Ball` struct represents the ball in the SSL game.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct Ball {
     /// The position of the ball in 3D space in meters, with respect to the center of the field.
@@ -90,7 +90,7 @@ impl Ball {
 
 /// The `BallTouchInfo` struct represents the last touch of the ball by a robot.
 /// It contains the id of the robot that touched the ball, the timestamp of the touch and the position of the ball at the time of the touch.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct BallTouchInfo {
     /// The id of the robot that touched the ball.

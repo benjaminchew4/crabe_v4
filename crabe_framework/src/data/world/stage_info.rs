@@ -1,9 +1,9 @@
 use crate::data::referee::Stage;
 use serde::ser::SerializeStruct;
-use serde::{Serialize, Serializer};
+use serde::{Serialize, Deserialize, Serializer};
 use std::time::Duration;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Deserialize)]
 pub struct StageInfo {
     /// The current match stage (first half, second half, half-time...)
     pub stage: Stage,

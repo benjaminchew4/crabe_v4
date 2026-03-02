@@ -1,11 +1,11 @@
 use crabe_math::shape::Line;
 use nalgebra::Point2;
-use serde::Serialize;
+use serde::{Serialize, Deserialize};
 
 use crate::data::world::World;
 
 /// Represents a penalty area on a soccer field. (all distances are in meters)
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct Penalty {
     /// The width of the penalty area

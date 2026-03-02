@@ -45,7 +45,7 @@ impl TeamColor {
 }
 
 /// The `Team` struct represents a team in the SSL game, including its color and optional name.
-#[derive(Serialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct Team {
     /// The color of the team.
