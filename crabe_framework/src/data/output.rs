@@ -121,3 +121,5 @@ pub struct OutputBatch {
     pub commands: CommandMap,
     pub world_snapshot: WorldSnapshot,
 }
+
+pub struct ViewerOutput {}

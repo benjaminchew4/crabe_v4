@@ -22,7 +22,7 @@ pub use self::game_data::GameData;
 
 use crate::data::geometry::Geometry;
 
-use serde::{Serialize, Deserialize};
+use serde::{Deserialize, Serialize};
 
 /// The `World` struct represents the state of the world in the SSL game,
 /// containing information about the game state, the field geometry, the robots and the ball.
@@ -48,8 +48,6 @@ pub struct World {
     pub team_color: TeamColor,
     #[serde(skip)]
     pub timestamp: Instant,
-    #[serde(skip)]
-    pub created_at: Instant,
     pub keeper_id: u8,
 }
 
@@ -71,7 +69,7 @@ pub struct WorldSnapshot {
     pub ball: Option<Ball>,
     /// The team color of our team.
     pub team_color: TeamColor,
-    pub timestamp: Duration
+    pub timestamp: Duration,
 }
 
 pub struct WorldConfig {

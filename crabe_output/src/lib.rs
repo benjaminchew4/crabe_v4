@@ -1,29 +1,42 @@
+use arc_swap::ArcSwap;
 use crabe_framework::data::output::{CommandMap, OutputBatch};
 use crabe_framework::data::world::World;
+use crabe_framework::data::world::WorldSnapshot;
 use flume::{Receiver, Sender};
 use std::process::Command;
+use std::sync::Arc;
 
 #[derive(Debug)]
 pub struct OutputDispatcher {
-    command_tx: Sender<CommandMap>,
+    control_tx: Sender<CommandMap>,
+    viewer_tx: Sender<WorldSnapshot>,
 }
 
 impl OutputDispatcher {
     pub fn dispatch(&self, batch: OutputBatch) {
-        self.command_tx
+        self.control_tx
             .send(batch.commands)
-            .expect("Failed to dispatch commands");
+            .expect("Failed to dispatch commands"); // TODO: result?
     }
 }
 
 pub struct OutputReceivers {
-    pub command_rx: Receiver<CommandMap>,
+    pub viewer_rx: Receiver<WorldSnapshot>,
+    pub control_rx: Receiver<CommandMap>,
 }
 
 pub fn make_system() -> (OutputDispatcher, OutputReceivers) {
-    let (command_tx, command_rx) = flume::unbounded();
+    let (viewer_tx, viewer_rx) = flume::unbounded(); // TODO: bounded
+    let (control_tx, control_rx) = flume::unbounded();
+
     (
-        OutputDispatcher { command_tx },
-        OutputReceivers { command_rx },
+        OutputDispatcher {
+            control_tx,
+            viewer_tx,
+        },
+        OutputReceivers {
+            control_rx,
+            viewer_rx,
+        },
     )
 }

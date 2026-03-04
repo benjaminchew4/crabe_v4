@@ -4,5 +4,6 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+arc-swap = "1.8.2"
 crabe_framework = { path = "../crabe_framework" }
 flume = "0.12.0"
