@@ -56,7 +56,7 @@ impl<T: Transport> VisionReceiver<T> {
 }
 
 impl<T: Transport> AsyncRunnable for VisionReceiver<T> {
-    fn run(&mut self, cancel: CancellationToken) -> impl Future<Output = Result<(), ThreadError>> {
+    fn run(mut self, cancel: CancellationToken) -> impl Future<Output = Result<(), ThreadError>> {
         async move {
             let mut buf = [0u8; BUFFER_SIZE];
             loop {

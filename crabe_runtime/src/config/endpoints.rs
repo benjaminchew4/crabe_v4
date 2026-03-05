@@ -1,4 +1,3 @@
-use clap::ValueEnum;
 use conf::{Conf, Deserialize, Serialize};
 use figment::Profile;
 use std::net::Ipv4Addr;
@@ -10,15 +9,15 @@ pub struct EndpointConfig {
     #[conf(long)]
     pub enable_gc: bool,
     #[conf(flatten, prefix)]
-    pub vision: UdpConfig,
+    pub vision: SocketConfig,
     #[conf(flatten, prefix)]
-    pub gc: UdpConfig,
+    pub gc: SocketConfig,
     #[conf(flatten, prefix)]
     pub real: Option<UsbConfig>,
     #[conf(flatten, prefix)]
-    pub simulator_blue: Option<UdpConfig>,
+    pub simulator_blue: Option<SocketConfig>,
     #[conf(flatten, prefix)]
-    pub simulator_yellow: Option<UdpConfig>,
+    pub simulator_yellow: Option<SocketConfig>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy)]
@@ -52,7 +51,7 @@ impl FromStr for RuntimeMode {
 
 #[derive(Conf, Serialize, Deserialize)]
 #[conf(serde)]
-pub struct UdpConfig {
+pub struct SocketConfig {
     #[conf(long)]
     pub ip: Ipv4Addr,
     #[conf(long)]

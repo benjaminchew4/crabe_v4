@@ -52,10 +52,9 @@ impl<T: Transport> Simulator<T> {
 }
 
 impl<T: Transport> AsyncRunnable for Simulator<T> {
-    fn run(&mut self, cancel: CancellationToken) -> impl Future<Output = Result<(), ThreadError>> {
+    fn run(mut self, cancel: CancellationToken) -> impl Future<Output = Result<(), ThreadError>> {
         async move {
             let mut buf = BytesMut::new();
-            println!("Running");
             loop {
                 select! {
                     _ = cancel.cancelled() => break,

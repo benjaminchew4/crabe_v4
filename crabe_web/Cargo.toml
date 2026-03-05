@@ -4,10 +4,11 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-salvo = { version = "0.89.2", features = ["quinn", "websocket"] }
+salvo = { version = "0.89.2", features = ["quinn", "websocket", "affix-state"] }
 tracing = "0.1.44"
 tokio = "1.49.0"
 crabe_framework = { path = "../crabe_framework" }
 futures-util = "0.3.32"
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.149"
+flume = "0.12.0"

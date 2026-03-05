@@ -17,6 +17,9 @@ impl OutputDispatcher {
         self.control_tx
             .send(batch.commands)
             .expect("Failed to dispatch commands"); // TODO: result?
+        self.viewer_tx
+            .send(batch.world_snapshot)
+            .expect("Failed to dispatch to viewer")
     }
 }
 

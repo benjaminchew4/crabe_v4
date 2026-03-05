@@ -11,3 +11,7 @@ ip = "224.5.23.2"
 [default.endpoints.gc]
 ip = "224.5.23.1"
 port = 10003
+
+[default.web.server]
+ip = "127.0.0.1"
+port = 8000

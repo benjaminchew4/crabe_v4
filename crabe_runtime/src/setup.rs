@@ -9,6 +9,7 @@ use crabe_filter::FilterChain;
 use crabe_framework::data::world::{World, WorldConfig};
 use crabe_framework::runnable::{CancellationToken, ThreadError};
 use crabe_fusion::Fusion;
+use std::io;
 use std::thread::JoinHandle;
 use std::time::Duration;
 use tokio::runtime::Runtime;
@@ -18,10 +19,11 @@ mod behavior;
 pub mod endpoints;
 mod filters;
 mod fusion;
-
+mod web;
 #[derive(Debug)]
 pub enum SetupError {
     Endpoint(EndpointSetupError),
+    Web(io::Error),
 }
 
 impl From<EndpointSetupError> for SetupError {
@@ -43,6 +45,8 @@ fn setup_pipeline(
         &output_receivers,
         tasks,
     ))?;
+    rt.block_on(web::setup(&config.web, output_receivers.viewer_rx, tasks))?;
+
     let fusion = fusion::setup(&config.fusion, &config.common)?;
     let filter_chain = filters::setup(&config.filters, &config.common)?;
     let behavior = behavior::setup(&config.common)?;

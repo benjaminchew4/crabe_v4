@@ -1,4 +1,4 @@
-use crate::config::endpoints::UdpConfig;
+use crate::config::endpoints::SocketConfig;
 use crabe_communication::endpoints::simulator::Simulator;
 use crabe_communication::transports::Transport;
 use crabe_communication::transports::udp::UdpTransport;
@@ -7,7 +7,7 @@ use crabe_output::OutputReceivers;
 use std::io;
 
 pub async fn build_endpoint(
-    cfg: &UdpConfig,
+    cfg: &SocketConfig,
     input: &InputEmitters,
     output: &OutputReceivers,
 ) -> Result<Simulator<impl Transport>, io::Error> {

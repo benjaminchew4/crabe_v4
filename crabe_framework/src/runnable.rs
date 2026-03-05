@@ -9,12 +9,9 @@ pub trait Runnable {
     fn run(&mut self, cancel: CancellationToken) -> Result<(), ThreadError>;
 }
 
-#[dynosaur::dynosaur(pub DynAsyncRunnable = dyn(box) AsyncRunnable)]
 pub trait AsyncRunnable: Send {
-    fn run(
-        &mut self,
-        cancel: CancellationToken,
-    ) -> impl Future<Output = Result<(), ThreadError>> + Send;
+    fn run(self, cancel: CancellationToken)
+        -> impl Future<Output = Result<(), ThreadError>> + Send;
 }
 
 /*#[derive(Clone)]
@@ -35,4 +32,5 @@ impl CancelToken {
 pub enum ThreadError {
     IO(std::io::Error),
     ChannelClosed,
+    AlreadyCalled,
 }

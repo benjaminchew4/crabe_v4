@@ -667,10 +667,13 @@ dependencies = [
  "crabe_fusion",
  "crabe_input",
  "crabe_output",
+ "crabe_web",
  "ctrlc",
  "dynosaur",
  "figment",
  "flume",
+ "futures",
+ "salvo",
  "serde",
  "tokio",
  "tracing",
@@ -682,6 +685,7 @@ name = "crabe_web"
 version = "0.1.0"
 dependencies = [
  "crabe_framework",
+ "flume",
  "futures-util",
  "salvo",
  "serde",

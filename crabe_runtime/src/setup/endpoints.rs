@@ -1,8 +1,5 @@
 use crate::config::endpoints::EndpointConfig;
 use crate::task::TaskQueue;
-use crabe_communication::endpoints::EndpointError;
-use crabe_communication::endpoints::vision::VisionReceiver;
-use crabe_communication::transports::udp::UdpTransport;
 use crabe_input::InputEmitters;
 use crabe_output::OutputReceivers;
 use std::io;
@@ -41,10 +38,10 @@ pub async fn setup(
         simulator::build_endpoint(&cfg.simulator_yellow.as_ref().unwrap(), &input, output)
             .await
             .map_err(|e| EndpointSetupError::new(Source::Simulator, e))?; // TODO: config team color
-    spawn.add_task(simulator);
+    spawn.register(simulator);
     let vision = vision::build_endpoint(&cfg.vision, &input)
         .map_err(|e| EndpointSetupError::new(Source::Vision, e))?;
-    spawn.add_task(vision);
+    spawn.register(vision);
 
     Ok(())
 }
