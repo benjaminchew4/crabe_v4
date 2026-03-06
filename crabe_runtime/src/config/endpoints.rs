@@ -13,10 +13,10 @@ pub struct EndpointConfig {
     #[conf(flatten, prefix)]
     pub gc: SocketConfig,
     #[conf(flatten, prefix)]
-    pub real: Option<UsbConfig>,
-    #[conf(flatten, prefix)]
+    pub base_station: Option<UsbConfig>,
+    #[conf(flatten, prefix = "sim_blue")]
     pub simulator_blue: Option<SocketConfig>,
-    #[conf(flatten, prefix)]
+    #[conf(flatten, prefix = "sim_yellow")]
     pub simulator_yellow: Option<SocketConfig>,
 }
 

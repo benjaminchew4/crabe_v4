@@ -1,6 +1,6 @@
 [real.endpoints.vision]
 port = 10006
 
-[real.endpoints.real]
+[real.endpoints.base_station]
 port = "/dev/ttyUSB0"
 baud = 115200

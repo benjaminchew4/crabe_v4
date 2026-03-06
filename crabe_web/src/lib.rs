@@ -38,20 +38,19 @@ async fn handle_socket(ws: WebSocket, mut rx: broadcast::Receiver<WorldSnapshot>
                 // Receiving messages from the websocket
                 msg = user_ws_rx.next() => {
                     match msg {
-                        Some(Ok(msg)) => {
-                            // Handle the incoming message
-                            // i(my_id, msg).await;
+                        Some(Ok(msg))
+
+                        => {
                         }
                         Some(Err(e)) => {
                             eprintln!("websocket error({e})");
                             break;
                         }
 
-                        _ => {}
+                        None => break
                     }
                 }
 
-                // Receiving snapshots to send
                 snapshot = rx.recv() => {
                     match snapshot {
                         Ok(snapshot) => {
@@ -122,19 +121,20 @@ impl AsyncRunnable for AquariumServer {
     ) -> impl Future<Output = Result<(), ThreadError>> + Send {
         async move {
             let server = Server::new(self.acceptor);
-            let rx = self.snapshot_rx.clone();
-            let broadcast_tx = self.broadcast_tx.clone();
             tokio::spawn(async move {
-                while let Ok(update) = rx.recv_async().await {
-                    let _ = broadcast_tx.send(update);
+                while let Ok(update) = self.snapshot_rx.recv_async().await {
+                    let _ = self.broadcast_tx.send(update);
                 }
             });
 
             let handle = server.handle();
+            tracing::info!("running");
             select! {
                 _ = server.serve(self.router) => {}
                 _ = cancel.cancelled() => {
+                    tracing::info!("shutting down server");
                     handle.stop_graceful(SHUTDOWN_TIMEOUT);
+                    tracing::info!("server shutdown");
                 }
             }
             Ok(())
