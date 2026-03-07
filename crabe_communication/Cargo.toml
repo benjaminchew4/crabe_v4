@@ -6,6 +6,7 @@ edition = "2024"
 [dependencies]
 crabe_framework = { path = "../crabe_framework" }
 crabe_protocol = { path = "../crabe_protocol" }
+crabe_math = { path = "../crabe_math" }
 socket2 = "0.6.2"
 prost = "0.14.3"
 nalgebra = { version = "0.34", features = ["serde-serialize"] }

@@ -576,6 +576,7 @@ name = "crabe_communication"
 version = "0.1.0"
 dependencies = [
  "crabe_framework",
+ "crabe_math",
  "crabe_protocol",
  "flume",
  "jiff",
@@ -591,7 +592,9 @@ name = "crabe_filter"
 version = "0.1.0"
 dependencies = [
  "crabe_framework",
+ "crabe_math",
  "log",
+ "nalgebra",
 ]
 
 [[package]]

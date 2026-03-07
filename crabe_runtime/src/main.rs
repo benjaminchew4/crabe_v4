@@ -2,6 +2,7 @@ mod config;
 mod control_loop;
 mod pipeline;
 mod setup;
+mod state;
 mod task;
 
 use crate::config::Config;
