@@ -2,6 +2,8 @@ use crate::config::endpoints::EndpointConfig;
 use crate::task::TaskQueue;
 use crabe_input::InputEmitters;
 use crabe_output::OutputReceivers;
+use crate::config::common::CommonConfig;
+use crabe_framework::data::world::TeamColor;
 use std::io;
 mod simulator;
 mod vision;
@@ -26,6 +28,7 @@ impl EndpointSetupError {
 
 pub async fn setup(
     cfg: &EndpointConfig,
+    common_cfg: &CommonConfig,
     input: &InputEmitters,
     output: &OutputReceivers,
     spawn: &mut TaskQueue,
@@ -34,10 +37,15 @@ pub async fn setup(
         let gc = todo!();
     }
     println!("Setting up simulator");
+    let sim_endpoint = match common_cfg.team_color {
+        TeamColor::Yellow => &cfg.simulator_yellow,
+        TeamColor::Blue => &cfg.simulator_blue
+    };
+
     let simulator =
-        simulator::build_endpoint(&cfg.simulator_yellow.as_ref().unwrap(), &input, output)
+        simulator::build_endpoint(&sim_endpoint.as_ref().expect(&format!("{:?} Simulator config not defined", common_cfg.team_color)), &input, output)
             .await
-            .map_err(|e| EndpointSetupError::new(Source::Simulator, e))?; // TODO: config team color
+            .map_err(|e| EndpointSetupError::new(Source::Simulator, e))?;
     spawn.register(simulator);
     let vision = vision::build_endpoint(&cfg.vision, &input)
         .map_err(|e| EndpointSetupError::new(Source::Vision, e))?;

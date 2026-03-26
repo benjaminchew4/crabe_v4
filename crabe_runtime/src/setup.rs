@@ -41,6 +41,7 @@ fn setup_pipeline(
     let (output_dispatcher, output_receivers) = crabe_output::make_system();
     rt.block_on(endpoints::setup(
         &config.endpoints,
+        &config.common,
         &input_emitters,
         &output_receivers,
         tasks,
